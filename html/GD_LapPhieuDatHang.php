@@ -195,7 +195,7 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
                                     </td>
                                     <td>
                                         <select name="ma_ncc[<?php echo $sp_id; ?>]" style="width: 100%;">
-                                            <option value="" selected>-- Chọn Nhà Cung Cấp --</option>
+                                            <option value="" selected>-- Chọn --</option>
                                             <?php foreach ($list_ncc as $ncc): ?>
                                                 <option value="<?php echo (int)$ncc['ma_nha_cung_cap']; ?>">
                                                     <?php echo hDatHang($ncc['ten_nha_cung_cap']); ?>

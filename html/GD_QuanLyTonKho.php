@@ -52,7 +52,7 @@ function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động'
         .form-group { margin-bottom: 14px; }
         .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
         .form-group input[type="text"], .form-group input[type="number"], .form-group select { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-        .form-group input[readonly] { background: #f4f6f7; color: #566573; cursor: not-allowed; }
+        .form-group input[readonly], .form-group input[disabled] { background: #e9ecef; color: #566573; cursor: not-allowed; }
         .ncc-checklist { border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 160px; overflow-y: auto; background: #fafafa; }
         .ncc-checklist label { font-weight: normal; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; cursor: pointer; }
         .form-group .error-text { color: #e74c3c; font-size: 12px; margin-top: 4px; }
@@ -145,8 +145,8 @@ function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động'
             $f = $vm['form'];
             $e = $f['errors'];
             $v = $f['values'];
-            $giaTriTonToiThieu = ($f['mode'] === 'them' && (!isset($v['muc_ton_toi_thieu']) || $v['muc_ton_toi_thieu'] === '' || (int)$v['muc_ton_toi_thieu'] === 10)) ? 30 : $v['muc_ton_toi_thieu'];
-            $giaTriTonMucTieu = ($f['mode'] === 'them' && (!isset($v['muc_ton_muc_tieu']) || $v['muc_ton_muc_tieu'] === '' || (int)$v['muc_ton_muc_tieu'] === 50)) ? 100 : $v['muc_ton_muc_tieu'];
+            $hienThiTonToiThieu = ($f['mode'] === 'sua' && isset($v['muc_ton_toi_thieu'])) ? (int) $v['muc_ton_toi_thieu'] : 30;
+            $hienThiTonMucTieu  = ($f['mode'] === 'sua' && isset($v['muc_ton_muc_tieu']))  ? (int) $v['muc_ton_muc_tieu']  : 100;
         ?>
         <div class="form-sp">
             <h3 style="margin-bottom:12px; color:#2c3e50;">
@@ -178,21 +178,19 @@ function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động'
                 </div>
 
                 <div class="form-group">
-                    <label>Mức tồn tối thiểu *</label>
-                    <input type="number" name="muc_ton_toi_thieu" min="0" value="<?php echo hTonKho($giaTriTonToiThieu); ?>" class="<?php echo isset($e['muc_ton_toi_thieu']) ? 'has-error' : ''; ?>">
-                    <?php if (isset($e['muc_ton_toi_thieu'])): ?><div class="error-text"><?php echo hTonKho($e['muc_ton_toi_thieu']); ?></div><?php endif; ?>
+                    <label>Mức tồn tối thiểu (Mặc định)</label>
+                    <input type="number" value="<?php echo $hienThiTonToiThieu; ?>" readonly disabled>
                 </div>
 
                 <div class="form-group">
-                    <label>Mức tồn mục tiêu *</label>
-                    <input type="number" name="muc_ton_muc_tieu" min="1" value="<?php echo hTonKho($giaTriTonMucTieu); ?>" class="<?php echo isset($e['muc_ton_muc_tieu']) ? 'has-error' : ''; ?>">
-                    <?php if (isset($e['muc_ton_muc_tieu'])): ?><div class="error-text"><?php echo hTonKho($e['muc_ton_muc_tieu']); ?></div><?php endif; ?>
+                    <label>Mức tồn mục tiêu (Mặc định)</label>
+                    <input type="number" value="<?php echo $hienThiTonMucTieu; ?>" readonly disabled>
                 </div>
 
                 <?php if ($f['mode'] === 'sua'): ?>
                 <div class="form-group">
-                    <label>Số lượng tồn hiện tại </label>
-                    <input type="text" value="<?php echo (int) $v['so_luong_ton']; ?>" readonly>
+                    <label>Số lượng tồn hiện tại</label>
+                    <input type="text" value="<?php echo (int) $v['so_luong_ton']; ?>" readonly disabled>
                 </div>
                 <?php endif; ?>
 

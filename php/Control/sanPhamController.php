@@ -87,7 +87,7 @@ class SanPhamController
 
     private function xuLyThem()
     {
-        $sp = $this->entityTuPost();
+        $sp = $this->entityTuPost(null);
         $loi = $sp->kiemTra();
         if (!isset($loi['ten']) && $this->rep->tonTaiTen($sp->getTen())) {
             $loi['ten'] = 'Tên sản phẩm đã tồn tại trong kho.';
@@ -120,7 +120,7 @@ class SanPhamController
             return null;
         }
 
-        $sp = $this->entityTuPost();
+        $sp = $this->entityTuPost($hienTai);
         $sp->setMa($ma);
         $dsMaNCC = isset($_POST['ds_ma_ncc']) && is_array($_POST['ds_ma_ncc']) ? $_POST['ds_ma_ncc'] : array();
         $sp->setDanhSachMaNCC($dsMaNCC);
@@ -176,15 +176,19 @@ class SanPhamController
         $this->chuyenHuong('success', 'Đã xóa sản phẩm ' . $sp->getMaHienThi() . ' khỏi kho.');
     }
 
-    private function entityTuPost()
+    private function entityTuPost($hienTai = null)
     {
+        $mucTonToiThieu = ($hienTai !== null) ? $hienTai->getMucTonToiThieu() : 30;
+        $mucTonMucTieu  = ($hienTai !== null) ? $hienTai->getMucTonMucTieu()  : 100;
+        $soLuongTon     = ($hienTai !== null) ? $hienTai->getSoLuongTon()     : 0;
+
         return new SanPham(
             $this->post('ten_san_pham'),
             $this->post('gia_ban'),
             $this->post('trang_thai') === '' ? SanPham::TT_HOAT_DONG : $this->post('trang_thai'),
-            $this->post('muc_ton_toi_thieu'),
-            $this->post('muc_ton_muc_tieu'),
-            $this->post('so_luong_ton')
+            $mucTonToiThieu,
+            $mucTonMucTieu,
+            $soLuongTon
         );
     }
 
@@ -194,8 +198,8 @@ class SanPhamController
             'ten_san_pham' => '',
             'gia_ban' => '',
             'trang_thai' => SanPham::TT_HOAT_DONG,
-            'muc_ton_toi_thieu' => 10,
-            'muc_ton_muc_tieu' => 50,
+            'muc_ton_toi_thieu' => 30,
+            'muc_ton_muc_tieu' => 100,
             'so_luong_ton' => 0,
             'ds_ma_ncc' => array()
         );
