@@ -15,7 +15,7 @@ class SanPham
     private $danhSachTenNCC = array();
     private $danhSachMaNCC = array();
 
-    public function __construct($ten = '', $giaBan = 0, $trangThai = self::TT_HOAT_DONG, $mucTonToiThieu = 10, $mucTonMucTieu = 50, $soLuongTon = 0)
+    public function __construct($ten = '', $giaBan = 0, $trangThai = self::TT_HOAT_DONG, $mucTonToiThieu = 30, $mucTonMucTieu = 100, $soLuongTon = 0)
     {
         $this->ten = trim((string) $ten);
         $this->giaBan = (float) $giaBan;

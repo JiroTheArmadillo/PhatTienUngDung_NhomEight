@@ -12,10 +12,6 @@ $self = basename($_SERVER['SCRIPT_NAME']);
 
 function hTonKho($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
 function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động' : 'Ngừng hoạt động'; }
-function dinhDangGia($gia) {
-    $chuoi = number_format((float) $gia, 2, ',', '.');
-    return rtrim(rtrim($chuoi, '0'), ',');
-}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -46,19 +42,17 @@ function dinhDangGia($gia) {
         .badge-warn { background: #fef5e7; color: #d35400; }
         .badge-low { background: #fdedec; color: #c0392b; }
 
-        /* Khung hiển thị thông tin chi tiết (không phải form) */
         .detail-card { max-width: 640px; background: #fff; padding: 20px; border-radius: 6px; border: 1px solid #3498db; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
         .detail-card h3 { color: #2c3e50; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
         .detail-grid { display: grid; grid-template-columns: 180px 1fr; row-gap: 10px; column-gap: 12px; font-size: 14px; }
         .detail-label { font-weight: 600; color: #566573; }
         .detail-value { color: #2c3e50; }
 
-        /* Khung form thêm / cập nhật */
         .form-sp { max-width: 600px; background: #fff; padding: 20px; border-radius: 6px; border: 1px solid #d5dbdb; margin-bottom: 20px; }
         .form-group { margin-bottom: 14px; }
         .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
         .form-group input[type="text"], .form-group input[type="number"], .form-group select { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-        .form-group input[readonly] { background: #f4f6f7; color: #566573; }
+        .form-group input[readonly] { background: #f4f6f7; color: #566573; cursor: not-allowed; }
         .ncc-checklist { border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 160px; overflow-y: auto; background: #fafafa; }
         .ncc-checklist label { font-weight: normal; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; cursor: pointer; }
         .form-group .error-text { color: #e74c3c; font-size: 12px; margin-top: 4px; }
@@ -104,7 +98,6 @@ function dinhDangGia($gia) {
             <?php endif; ?>
         </div>
 
-        <?php /* 1. KHUNG XEM CHI TIẾT SẢN PHẨM (HIỆN SAU KHI ẤN NÚT "CHỌN") */ ?>
         <?php if ($laChuDoanhNghiep && $vm['chiTiet']): $ct = $vm['chiTiet']; $dsNccCt = $ct->getDanhSachTenNCC(); ?>
         <div class="detail-card">
             <h3>Thông tin chi tiết sản phẩm</h3>
@@ -116,7 +109,7 @@ function dinhDangGia($gia) {
                 <div class="detail-value"><b><?php echo hTonKho($ct->getTen()); ?></b></div>
 
                 <div class="detail-label">Giá bán:</div>
-                <div class="detail-value"><?php echo dinhDangGia($ct->getGiaBan()); ?> VNĐ</div>
+                <div class="detail-value"><?php echo number_format($ct->getGiaBan(), 0, ',', '.'); ?> VNĐ</div>
 
                 <div class="detail-label">Số lượng tồn hiện tại:</div>
                 <div class="detail-value"><b><?php echo (int) $ct->getSoLuongTon(); ?></b></div>
@@ -148,8 +141,13 @@ function dinhDangGia($gia) {
         </div>
         <?php endif; ?>
 
-        <?php /* 2. KHUNG FORM (CHỈ HIỆN KHI ẤN "+ THÊM SẢN PHẨM MỚI" HOẶC ẤN "CẬP NHẬT THÔNG TIN SẢN PHẨM") */ ?>
-        <?php if ($laChuDoanhNghiep && $vm['form']): $f = $vm['form']; $e = $f['errors']; $v = $f['values']; ?>
+        <?php if ($laChuDoanhNghiep && $vm['form']):
+            $f = $vm['form'];
+            $e = $f['errors'];
+            $v = $f['values'];
+            $giaTriTonToiThieu = ($f['mode'] === 'them' && (!isset($v['muc_ton_toi_thieu']) || $v['muc_ton_toi_thieu'] === '' || (int)$v['muc_ton_toi_thieu'] === 10)) ? 30 : $v['muc_ton_toi_thieu'];
+            $giaTriTonMucTieu = ($f['mode'] === 'them' && (!isset($v['muc_ton_muc_tieu']) || $v['muc_ton_muc_tieu'] === '' || (int)$v['muc_ton_muc_tieu'] === 50)) ? 100 : $v['muc_ton_muc_tieu'];
+        ?>
         <div class="form-sp">
             <h3 style="margin-bottom:12px; color:#2c3e50;">
                 <?php echo $f['mode'] === 'them' ? 'Thêm sản phẩm mới vào kho' : 'Cập nhật thông tin sản phẩm'; ?>
@@ -181,21 +179,22 @@ function dinhDangGia($gia) {
 
                 <div class="form-group">
                     <label>Mức tồn tối thiểu *</label>
-                    <input type="number" name="muc_ton_toi_thieu" min="0" value="<?php echo hTonKho($v['muc_ton_toi_thieu']); ?>" class="<?php echo isset($e['muc_ton_toi_thieu']) ? 'has-error' : ''; ?>">
+                    <input type="number" name="muc_ton_toi_thieu" min="0" value="<?php echo hTonKho($giaTriTonToiThieu); ?>" class="<?php echo isset($e['muc_ton_toi_thieu']) ? 'has-error' : ''; ?>">
                     <?php if (isset($e['muc_ton_toi_thieu'])): ?><div class="error-text"><?php echo hTonKho($e['muc_ton_toi_thieu']); ?></div><?php endif; ?>
                 </div>
 
                 <div class="form-group">
                     <label>Mức tồn mục tiêu *</label>
-                    <input type="number" name="muc_ton_muc_tieu" min="1" value="<?php echo hTonKho($v['muc_ton_muc_tieu']); ?>" class="<?php echo isset($e['muc_ton_muc_tieu']) ? 'has-error' : ''; ?>">
+                    <input type="number" name="muc_ton_muc_tieu" min="1" value="<?php echo hTonKho($giaTriTonMucTieu); ?>" class="<?php echo isset($e['muc_ton_muc_tieu']) ? 'has-error' : ''; ?>">
                     <?php if (isset($e['muc_ton_muc_tieu'])): ?><div class="error-text"><?php echo hTonKho($e['muc_ton_muc_tieu']); ?></div><?php endif; ?>
                 </div>
 
+                <?php if ($f['mode'] === 'sua'): ?>
                 <div class="form-group">
-                    <label>Số lượng tồn hiện tại *</label>
-                    <input type="number" name="so_luong_ton" min="0" value="<?php echo hTonKho($v['so_luong_ton']); ?>" class="<?php echo isset($e['so_luong_ton']) ? 'has-error' : ''; ?>">
-                    <?php if (isset($e['so_luong_ton'])): ?><div class="error-text"><?php echo hTonKho($e['so_luong_ton']); ?></div><?php endif; ?>
+                    <label>Số lượng tồn hiện tại </label>
+                    <input type="text" value="<?php echo (int) $v['so_luong_ton']; ?>" readonly>
                 </div>
+                <?php endif; ?>
 
                 <div class="form-group">
                     <label>Trạng thái *</label>
@@ -265,7 +264,7 @@ function dinhDangGia($gia) {
                         <tr class="<?php echo $dangChon ? 'selected-row' : ''; ?>">
                             <td><?php echo hTonKho($sp->getMaHienThi()); ?></td>
                             <td><b><?php echo hTonKho($sp->getTen()); ?></b></td>
-                            <td><?php echo dinhDangGia($sp->getGiaBan()); ?> đ</td>
+                            <td><?php echo number_format($sp->getGiaBan(), 0, ',', '.'); ?> đ</td>
                             <td>
                                 <span class="badge <?php echo $tonThap ? 'badge-low' : 'badge-ok'; ?>">
                                     <?php echo (int) $sp->getSoLuongTon(); ?>

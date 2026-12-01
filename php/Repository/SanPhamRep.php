@@ -109,27 +109,27 @@ class SanPhamRep
         return (int) eightmart_mysqli_fetch_value($st) > 0;
     }
 
-    /** UC15: Thêm sản phẩm mới */
+    /** UC15: Thêm sản phẩm mới (số lượng tồn khởi tạo luôn là 0) */
     public function them(SanPham $sp)
     {
         $st = eightmart_mysqli_execute('INSERT INTO SanPham
             (TenSanPham, GiaBan, TrangThai, MucTonToiThieu, MucTonMucTieu, SoLuongTon)
-            VALUES (?, ?, ?, ?, ?, ?)',
+            VALUES (?, ?, ?, ?, ?, 0)',
             array($sp->getTen(), $sp->getGiaBan(), $sp->getTrangThai(),
-                  $sp->getMucTonToiThieu(), $sp->getMucTonMucTieu(), $sp->getSoLuongTon()));
+                  $sp->getMucTonToiThieu(), $sp->getMucTonMucTieu()));
         eightmart_mysqli_affected_rows($st);
         return (int) $this->db->insert_id;
     }
 
-    /** UC16: Cập nhật thông tin cơ bản sản phẩm */
+    /** UC16: Cập nhật thông tin cơ bản sản phẩm (không sửa SoLuongTon) */
     public function capNhat(SanPham $sp)
     {
         $st = eightmart_mysqli_execute('UPDATE SanPham
             SET TenSanPham = ?, GiaBan = ?, TrangThai = ?,
-                MucTonToiThieu = ?, MucTonMucTieu = ?, SoLuongTon = ?
+                MucTonToiThieu = ?, MucTonMucTieu = ?
             WHERE ID = ?',
             array($sp->getTen(), $sp->getGiaBan(), $sp->getTrangThai(),
-                  $sp->getMucTonToiThieu(), $sp->getMucTonMucTieu(), $sp->getSoLuongTon(), $sp->getMa()));
+                  $sp->getMucTonToiThieu(), $sp->getMucTonMucTieu(), $sp->getMa()));
         return eightmart_mysqli_affected_rows($st) >= 0;
     }
 
