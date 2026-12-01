@@ -210,7 +210,7 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
                                         </select>
                                     </td>
                                     <td>
-                                        <input type="number" name="don_gia_nhap[<?php echo $sp_id; ?>]" min="1" step="100" value="<?php echo $don_gia_goi_y; ?>" readonly style="width: 120px;">
+                                        <input type="number" name="don_gia_nhap[<?php echo $sp_id; ?>]" min="1" step="1" value="<?php echo $don_gia_goi_y; ?>"  style="width: 120px;">
                                     </td>
                                     <td>
                                         <input type="number" name="so_luong_dat[<?php echo $sp_id; ?>]" min="1" max="100" value="<?php echo $goi_y_sl; ?>" placeholder="Nhập SL" style="width: 90px;">

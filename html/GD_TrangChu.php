@@ -7,7 +7,11 @@
 require_once dirname(__FILE__) . '/../php/XacThuc.php';
 require_once dirname(__FILE__) . '/../db.php';
 
-require_once dirname(__FILE__) . '/../php/Repository/CaLamViecRepository.php';
+$fileRepoCa = dirname(__FILE__) . '/../php/Repository/CaLamViecRepository.php';
+if (is_file($fileRepoCa)) {
+    require_once $fileRepoCa;
+}
+
 $nguoiDung = XacThuc::yeuCauDangNhap();
 $laChuDoanhNghiep = isset($nguoiDung['vai_tro']) && $nguoiDung['vai_tro'] === 'ChuDoanhNghiep';
 $tenNguoiDung = isset($nguoiDung['ho_ten']) ? $nguoiDung['ho_ten'] : '';
@@ -60,6 +64,11 @@ $quyenHienTai = $laChuDoanhNghiep ? 'ChuDoanhNghiep' : $vaiTroGoc;
 // Cấu hình danh sách menu chính của hệ thống theo đúng phân quyền từng vai trò
 $menuTrangChu = array(
     array(
+        'ten' => 'Quản lý ca làm việc',
+        'file' => 'GD_QuanLyCaLamViec.php',
+        'quyen' => array('ChuDoanhNghiep', 'ThuNgan', 'ThuKho', 'NhanVien')
+    ),
+    array(
         'ten' => 'Quản lý Bán Hàng',
         'file' => 'GD_QuanLyBanHang.php',
         'quyen' => array('ChuDoanhNghiep', 'ThuNgan')
@@ -79,8 +88,6 @@ $menuTrangChu = array(
         'file' => 'GD_LapPhieuDatHang.php',
         'quyen' => array('ThuKho')
     ),
-
-    
     array(
         'ten' => 'Lịch sử đặt hàng',
         'file' => 'GD_LichSuDatHang.php',
@@ -96,7 +103,6 @@ $menuTrangChu = array(
         'file' => 'GD_LichSuNhapKho.php',
         'quyen' => array('ThuKho')
     ),
-
     array(
         'ten' => 'Duyệt phiếu đặt hàng',
         'file' => 'GD_DuyetPhieuDatHang.php',
@@ -117,32 +123,23 @@ $menuTrangChu = array(
         'file' => 'GD_BaoCao.php',
         'quyen' => array('ChuDoanhNghiep')
     )
-// Ca làm việc hiện tại của nhân viên đang đăng nhập (hiển thị ở thẻ "Ca làm việc"); null nếu không tải được.
+);
+
+// Ca làm việc hiện tại của nhân viên đang đăng nhập
 $caDangMo = null;
 $daTaiTrangThaiCa = false;
-try {
-    $maNhanVienCa = isset($nguoiDung['ma_nhan_vien']) ? (int) $nguoiDung['ma_nhan_vien'] : 0;
-    if ($maNhanVienCa > 0) {
-        $repCa = new CaLamViecRepository();
-        $caDangMo = $repCa->layCaDangMo($maNhanVienCa);
-        $daTaiTrangThaiCa = true;
+if (class_exists('CaLamViecRepository')) {
+    try {
+        $maNhanVienCa = isset($nguoiDung['ma_nhan_vien']) ? (int) $nguoiDung['ma_nhan_vien'] : 0;
+        if ($maNhanVienCa > 0) {
+            $repCa = new CaLamViecRepository();
+            $caDangMo = $repCa->layCaDangMo($maNhanVienCa);
+            $daTaiTrangThaiCa = true;
+        }
+    } catch (Exception $e) {
+        error_log('[TrangChu] Khong the tai trang thai ca lam viec: ' . $e->getMessage());
     }
-} catch (Exception $e) {
-    error_log('[TrangChu] Khong the tai trang thai ca lam viec: ' . $e->getMessage());
 }
-
-// Giữ các mục menu đúng theo giao diện HTML mẫu.
-// Chuc nang chua co file: hien thi nhan nhung khong dan den trang 404.
-$menuTrangChu = array(
-    array('ten' => 'Quản lý ca làm việc', 'file' => 'GD_QuanLyCaLamViec.php', 'chiChu' => false),
-    array('ten' => 'Quản lý Bán Hàng', 'file' => 'GD_QuanLyBanHang.php', 'chiChu' => false),
-    array('ten' => $laChuDoanhNghiep ? 'Quản lý nhân viên' : 'Thông tin cá nhân', 'file' => 'GD_QuanLyNhanVien.php', 'chiChu' => true),
-    array('ten' => 'Lập phiếu đặt hàng', 'file' => 'GD_LapPhieuDatHang.php', 'chiChu' => false),
-    array('ten' => 'Duyệt phiếu đặt hàng', 'file' => 'GD_DuyetPhieuDatHang.php', 'chiChu' => false),
-    array('ten' => 'Xử lý hoàn trả', 'file' => 'GD_XuLyHoanTra.php', 'chiChu' => false),
-    array('ten' => 'Quản lý Nhà Cung cấp', 'file' => 'GD_QuanLyNhaCungCap.php', 'chiChu' => false),
-    array('ten' => 'Báo cáo', 'file' => 'GD_BaoCao.php', 'chiChu' => false)
-);
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -205,8 +202,10 @@ $menuTrangChu = array(
         <div class="logo">EIGHT STORE</div>
         <a href="GD_TrangChu.php" class="active" aria-current="page">Trang chủ</a>
         <?php foreach ($menuTrangChu as $muc): ?>
-            <?php if (!in_array($quyenHienTai, $muc['quyen'], true)) continue; ?>
-            <?php if (!$laChuDoanhNghiep && $muc['file'] !== 'GD_QuanLyNhanVien.php' && $muc['file'] !== 'GD_QuanLyCaLamViec.php') continue; ?>
+            <?php
+            $dsQuyen = isset($muc['quyen']) ? (array) $muc['quyen'] : array();
+            if (!in_array($quyenHienTai, $dsQuyen, true)) continue;
+            ?>
             <?php if (is_file(dirname(__FILE__) . '/' . $muc['file'])): ?>
                 <a href="<?php echo hTrangChu($muc['file']); ?>"><?php echo hTrangChu($muc['ten']); ?></a>
             <?php else: ?>
