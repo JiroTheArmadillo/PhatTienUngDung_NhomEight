@@ -1,29 +1,18 @@
 <?php
-// Trang quản lý bán hàng đổ trực tiếp danh sách sản phẩm từ CSDL, giống trang quản lý nhân viên.
+// Trang quản lý bán hàng: lập hóa đơn bằng cách nhập mã sản phẩm.
 session_start();
 require_once dirname(__FILE__) . '/../db.php';
 require_once dirname(__FILE__) . '/../ThanhToan/helpers.php';
 require_once dirname(__FILE__) . '/../php/XacThuc.php';
+require_once dirname(__FILE__) . '/../php/Control/donHangController.php';
+require_once dirname(__FILE__) . '/../php/Control/khuyenMaiController.php';
+
 $nguoiDung = XacThuc::yeuCauDangNhap();
-$conn = eightmart_mysqli_connection();
-
-function hSanPham($giaTri) { return htmlspecialchars((string) $giaTri, ENT_QUOTES, 'UTF-8'); }
-
-$loiSanPham = '';
-$quanLyDanhSachSanPham = array();
-$resultSanPham = mysqli_query($conn,
-    "SELECT ID AS ma_san_pham, TenSanPham AS ten_san_pham, GiaBan AS gia_ban, SoLuongTon AS so_luong_ton
-     FROM SanPham
-     WHERE TrangThai = 'HoatDong'
-     ORDER BY ID");
-
-if (!$resultSanPham) {
-    $loiSanPham = 'Không thể tải danh sách sản phẩm từ CSDL.';
-} else {
-    while ($dongSanPham = mysqli_fetch_assoc($resultSanPham)) {
-        $quanLyDanhSachSanPham[] = $dongSanPham;
-    }
-}
+// Nút "Xem danh sách đơn hàng" chỉ dành cho Chủ doanh nghiệp.
+$coQuyenXemDonHang = DonHangController::choPhepXem($nguoiDung);
+$coQuyenHoanTra = DonHangController::laChuDoanhNghiep($nguoiDung);
+// Lấy danh sách khuyến mãi đang hoạt động từ CSDL.
+$dsKhuyenMai = KhuyenMaiController::layDanhSachDangHoatDong();
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -33,17 +22,21 @@ if (!$resultSanPham) {
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         h2 { text-align: center; margin-bottom: 20px; }
+        .chuyen-giao-dien { display: flex; gap: 10px; justify-content: center; margin: -5px 0 15px; flex-wrap: wrap; }
         .nhap-sp { display: flex; gap: 10px; padding: 15px; margin-bottom: 15px; background: white; border-radius: 6px; }
-        .khung-danh-sach { margin-bottom: 15px; padding: 15px; background: white; border-radius: 6px; }
-        .khung-danh-sach h3 { margin-bottom: 10px; }
         .nhap-sp input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
         #txtMaSP { flex: 1; } #txtSoLuong { width: 90px; }
         table { width: 100%; background: white; border-collapse: collapse; }
         th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
         input.sl { width: 70px; padding: 6px; }
-        .tong { display: flex; justify-content: space-between; align-items: center; padding: 15px; margin-top: 15px; background: white; font-size: 18px; font-weight: bold; }
+        .khuyen-mai { display: flex; gap: 10px; align-items: center; padding: 12px 15px; margin-top: 15px; background: white; border-radius: 6px; }
+        .khuyen-mai label { font-weight: bold; white-space: nowrap; }
+        .khuyen-mai select { flex: 1; padding: 9px; border: 1px solid #ccc; border-radius: 4px; }
+        .tong { display: flex; justify-content: space-between; align-items: center; padding: 15px; margin-top: 10px; background: white; border-radius: 6px; }
+        .chi-tiet-tong { line-height: 1.7; font-size: 15px; }
+        .chi-tiet-tong .tong-cuoi { font-size: 19px; font-weight: bold; }
         button, .btn { border: 0; border-radius: 4px; padding: 10px 14px; color: white; cursor: pointer; text-decoration: none; display: inline-block; }
-        .primary { background: #3498db; } .success { background: #27ae60; } .danger { background: #e74c3c; } .secondary { background: #7f8c8d; }
+        .primary { background: #3498db; } .success { background: #27ae60; } .danger { background: #e74c3c; } .secondary { background: #7f8c8d; } .warning { background: #e67e22; }
         .modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.5); align-items: center; justify-content: center; }
         .modal-content { width: 420px; max-width: 92%; padding: 25px; background: white; border-radius: 7px; text-align: center; }
         .buoc { display: none; } #buocChon { display: block; }
@@ -53,60 +46,62 @@ if (!$resultSanPham) {
         #txtTienKhachDua { width: 100%; padding: 10px; margin-top: 8px; border: 1px solid #ccc; }
         .qr { max-width: 220px; margin: 12px 0; }
         .thongtin { padding: 10px; background: #f2f4f5; border-radius: 5px; text-align: left; line-height: 1.7; }
+        .thong-bao-thanh-cong {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    background: #d5f5e3;
+    color: #1e8449;
+    border: 1px solid #a9dfbf;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.thong-bao-thanh-cong .nut-tat {
+    background: transparent;
+    color: #1e8449;
+    font-size: 18px;
+    padding: 0 6px;
+    line-height: 1;
+}
     </style>
     <link rel="stylesheet" href="khung-giao-dien.css">
 </head>
 <body class="giao-dien-chung">
     <div class="sidebar">
         <div class="logo">EIGHT STORE</div>
-      <a href="GD_TrangChu.php">dashboard</a>
-         <a href="GD_QuanLyBanHang.php">Quản lý Bán Hàng</a>
-        <a href="GD_QuanLyNhanVien.php" class="active" aria-current="page">quản lý nhân viên</a>
+        <a href="GD_TrangChu.php">dashboard</a>
+        <a href="GD_QuanLyCaLamViec.php">Quản lý ca làm việc</a>
+        <a href="GD_QuanLyBanHang.php" class="active" aria-current="page">Quản lý Bán Hàng</a>
+        <a href="GD_QuanLyNhanVien.php">quản lý nhân viên</a>
         <a href="GD_QuanLyNhaCungCap.php">quản lý nhà cung cấp</a>
         <a href="GD_LapPhieuDatHang.php">Lập phiếu đặt hàng</a>
         <a href="GD_DuyetPhieuDatHang.php">Duyệt phiếu đặt hàng</a>
-        <a href="GD_XuLyHoanTra.php">Xử lý hoàn trả</a>       
-        <a href="GD_BaoCao.php" class="active" aria-current="page">Báo cáo</a>
+        <a href="GD_BaoCao.php">Báo cáo</a>
         <a href="logout.php">Đăng xuất</a>
     </div>
 
     <div class="main">
         <h2>Lập hóa đơn bán hàng</h2>
+        <div class="chuyen-giao-dien">
+            <a class="btn primary" href="GD_QuanLyBanHang.php" aria-current="page">Lập hóa đơn bán hàng</a>
+            <?php if ($coQuyenXemDonHang): ?>
+            <a class="btn secondary" href="GD_DanhSachDonHang.php">Xem danh sách đơn hàng</a>
+            <?php endif; ?>
+            <?php if ($coQuyenHoanTra): ?>
+            <a class="btn warning" href="GD_XuLyHoanTra.php">Yêu cầu hoàn trả</a>
+            <?php endif; ?>
+        </div>
+        <div id="thongBaoXacNhan" class="thong-bao-thanh-cong">
+    <span id="noiDungThongBao"></span>
+    <button type="button" class="nut-tat" onclick="anThongBao()" title="Đóng">&times;</button>
+</div>
         <div class="nhap-sp">
             <input type="text" id="txtMaSP" placeholder="Nhập mã SP, ví dụ SP001" autofocus>
             <input type="number" id="txtSoLuong" min="1" value="1" title="Số lượng">
             <button class="primary" onclick="themSanPham()">Thêm vào hóa đơn</button>
-        </div>
-
-        <!-- Danh sách sản phẩm đổ từ server, thao tác mẫu giống trang quản lý nhân viên. -->
-        <div class="khung-danh-sach">
-            <h3>Danh sách sản phẩm</h3>
-            <table>
-                <thead><tr><th>Mã SP</th><th>Tên sản phẩm</th><th>Giá bán</th><th>Số lượng tồn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-                <tbody>
-                    <?php if ($loiSanPham): ?>
-                    <tr><td colspan="6" style="text-align:center;color:#e74c3c;"><?php echo hSanPham($loiSanPham); ?></td></tr>
-                    <?php elseif (count($quanLyDanhSachSanPham) === 0): ?>
-                    <tr><td colspan="6" style="text-align:center;">Chưa có dữ liệu sản phẩm.</td></tr>
-                    <?php else: foreach ($quanLyDanhSachSanPham as $sp):
-                        $maHienThiSP = ma_sp_hien_thi((int) $sp['ma_san_pham']);
-                        $tonKho = (int) $sp['so_luong_ton'];
-                    ?>
-                    <tr>
-                        <td><?php echo hSanPham($maHienThiSP); ?></td>
-                        <td><?php echo hSanPham($sp['ten_san_pham']); ?></td>
-                        <td><?php echo number_format((float) $sp['gia_ban'], 0, ',', '.'); ?> đ</td>
-                        <td><?php echo $tonKho; ?></td>
-                        <td><?php echo $tonKho > 0 ? 'Còn hàng' : 'Hết hàng'; ?></td>
-                        <td>
-                            <button type="button" class="primary" style="padding:5px 10px;font-size:12px;"
-                                onclick="themSanPhamTuDanhSach('<?php echo hSanPham($maHienThiSP); ?>', <?php echo $tonKho; ?>)"
-                                <?php echo $tonKho <= 0 ? 'disabled style="padding:5px 10px;font-size:12px;background:#95a5a6"' : ''; ?>>Thêm vào hóa đơn</button>
-                        </td>
-                    </tr>
-                    <?php endforeach; endif; ?>
-                </tbody>
-            </table>
         </div>
 
         <table>
@@ -114,8 +109,32 @@ if (!$resultSanPham) {
             <tbody id="dsSanPham"><tr><td colspan="6" style="text-align:center">Chưa có sản phẩm</td></tr></tbody>
         </table>
 
+        <div class="khuyen-mai">
+            <label for="cboKhuyenMai">Khuyến mãi:</label>
+            <select id="cboKhuyenMai" onchange="capNhatTong()">
+                <option value="">-- Không áp dụng khuyến mãi --</option>
+                <?php foreach ($dsKhuyenMai as $km): ?>
+                    <?php
+                        $nhanGiam = ($km['HinhThucKhuyenMai'] == 'PhanTram')
+                            ? ('Giảm ' . floatval($km['MucGiamGia']) . '%')
+                            : ('Giảm ' . number_format($km['MucGiamGia'], 0, ',', '.') . ' đ');
+                    ?>
+                    <option value="<?php echo intval($km['ID']); ?>"
+                            data-hinhthuc="<?php echo htmlspecialchars($km['HinhThucKhuyenMai'], ENT_QUOTES, 'UTF-8'); ?>"
+                            data-mucgiam="<?php echo floatval($km['MucGiamGia']); ?>">
+                        <?php echo htmlspecialchars($km['TenChuongTrinh'], ENT_QUOTES, 'UTF-8') . ' (' . $nhanGiam . ')'; ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button type="button" class="secondary" onclick="boKhuyenMai()">Bỏ chọn</button>
+        </div>
+
         <div class="tong">
-            <span>Tổng cộng: <span id="lblTongTien" style="color:#e74c3c">0 đ</span></span>
+            <div class="chi-tiet-tong">
+                <div>Tạm tính: <span id="lblTamTinh">0 đ</span></div>
+                <div>Giảm giá: <span id="lblGiamGia" style="color:#27ae60">0 đ</span></div>
+                <div class="tong-cuoi">Tổng cộng: <span id="lblTongTien" style="color:#e74c3c">0 đ</span></div>
+            </div>
             <button class="success" onclick="moThanhToan()">Thanh toán hóa đơn</button>
         </div>
     </div>
@@ -159,21 +178,59 @@ if (!$resultSanPham) {
             <div id="buocHetHan" class="buoc"><h3>Mã QR đã hết hạn</h3><p>Hóa đơn đã bị hủy.</p><div class="nut-dong"><button class="secondary" onclick="dongThanhToan()">Đóng</button></div></div>
 
             <div id="buocXong" class="buoc">
-                <h3>Thanh toán thành công</h3><p id="lblKetQua"></p>
-                <div class="nut-dong"><a id="lnkHoaDon" class="btn primary" href="#" target="_blank">In hóa đơn</a><button class="success" onclick="hoaDonMoi()">Hóa đơn mới</button></div>
-            </div>
+    <h3>Thanh toán thành công</h3>
+    <p id="lblKetQua"></p>
+    <div class="nut-dong">
+        <a id="lnkHoaDon" class="btn primary" href="#" target="_blank">In hóa đơn</a>
+        <button class="success" onclick="xacNhanHoanTat()">Xác nhận thanh toán</button>
+    </div>
+</div>
         </div>
     </div>
 
 <script>
-// Đường dẫn API thanh toán nằm trong thư mục ThanhToan (cùng cấp thư mục html).
 const URL_XU_LY = '../ThanhToan/xulythanhtoan.php';
 let gioHang = [];
 let maThanhToan = 0;
+let maHoaDonVuaXong = 0;
 let boDem = null;
 
 const tien = so => Number(so).toLocaleString('vi-VN') + ' đ';
-const tongTien = () => gioHang.reduce((tong, sp) => tong + sp.gia * sp.soLuong, 0);
+const tamTinh = () => gioHang.reduce((tong, sp) => tong + sp.gia * sp.soLuong, 0);
+
+function layKhuyenMaiDangChon() {
+    const sel = document.getElementById('cboKhuyenMai');
+    if (!sel || !sel.value) return null;
+    const opt = sel.options[sel.selectedIndex];
+    return {
+        id: sel.value,
+        hinhThuc: opt.getAttribute('data-hinhthuc') || '',
+        mucGiam: parseFloat(opt.getAttribute('data-mucgiam')) || 0
+    };
+}
+
+function tinhGiamGia() {
+    const sub = tamTinh();
+    const km = layKhuyenMaiDangChon();
+    if (!km || sub <= 0) return 0;
+    let giam = 0;
+    if (km.hinhThuc === 'PhanTram') giam = Math.round(sub * (km.mucGiam / 100));
+    else if (km.hinhThuc === 'SoTien') giam = Math.round(km.mucGiam);
+    return Math.min(sub, Math.max(0, giam));
+}
+
+const tongTien = () => Math.max(0, tamTinh() - tinhGiamGia());
+
+function boKhuyenMai() {
+    document.getElementById('cboKhuyenMai').value = '';
+    capNhatTong();
+}
+
+function capNhatTong() {
+    document.getElementById('lblTamTinh').innerText = tien(tamTinh());
+    document.getElementById('lblGiamGia').innerText = '-' + tien(tinhGiamGia());
+    document.getElementById('lblTongTien').innerText = tien(tongTien());
+}
 
 async function goiAPI(url, phuongThuc = 'GET', duLieu = null) {
     let opt = { method: phuongThuc };
@@ -197,15 +254,7 @@ function veBang() {
             <td>${tien(sp.gia * sp.soLuong)}</td>
             <td><button class="danger" onclick="xoaDong(${i})">Xóa</button></td></tr>`).join('');
     }
-    document.getElementById('lblTongTien').innerText = tien(tongTien());
-}
-
-// Lấy mã từ bảng danh sách rồi dùng lại hàm thêm sản phẩm hiện có của hóa đơn.
-function themSanPhamTuDanhSach(maSP, tonKho) {
-    if (tonKho <= 0) return alert('Sản phẩm đã hết hàng');
-    document.getElementById('txtMaSP').value = maSP;
-    document.getElementById('txtSoLuong').value = '1';
-    themSanPham();
+    capNhatTong();
 }
 
 async function themSanPham() {
@@ -256,7 +305,12 @@ function tinhTienThua() {
 
 async function guiThanhToan(phuongThuc) {
     const ds = new URLSearchParams();
-    ds.append('action', 'thanh_toan'); ds.append('phuong_thuc', phuongThuc);
+    ds.append('action', 'thanh_toan');
+    ds.append('phuong_thuc', phuongThuc);
+
+    const km = layKhuyenMaiDangChon();
+    if (km) ds.append('khuyen_mai_id', km.id);
+
     if (phuongThuc === 'TienMat') {
         const dua = docSo(document.getElementById('txtTienKhachDua').value);
         if (dua < tongTien()) return document.getElementById('loiTienMat').innerText = 'Tiền khách đưa chưa đủ';
@@ -308,11 +362,31 @@ async function xacNhanChuyenKhoan() {
     } catch (e) { document.getElementById('loiXacNhan').innerText = e.message; }
 }
 function hienKetQua(noiDung, maHoaDon) {
+    maHoaDonVuaXong = maHoaDon;
     document.getElementById('lblKetQua').innerText = noiDung;
     document.getElementById('lnkHoaDon').href = '../ThanhToan/hoadon.php?id=' + maHoaDon;
     hienBuoc('buocXong');
 }
-function hoaDonMoi() { gioHang=[]; maThanhToan=0; veBang(); dongThanhToan(); }
+
+function xacNhanHoanTat() {
+    const maHD = maHoaDonVuaXong;
+    gioHang = [];
+    maThanhToan = 0;
+    maHoaDonVuaXong = 0;
+    document.getElementById('cboKhuyenMai').value = '';
+    veBang();
+    dongThanhToan();
+
+    // Hiển thị thông báo xác nhận thành công (UC38 - Bước 4)
+    document.getElementById('noiDungThongBao').innerText =
+        'Xác nhận thanh toán thành công! Hóa đơn HD' + maHD +
+        ' đã chuyển sang trạng thái Đã thanh toán và giao dịch đã được ghi nhận.';
+    document.getElementById('thongBaoXacNhan').style.display = 'flex';
+}
+
+function anThongBao() {
+    document.getElementById('thongBaoXacNhan').style.display = 'none';
+}
 
 document.getElementById('txtMaSP').addEventListener('keydown', e => { if (e.key === 'Enter') themSanPham(); });
 veBang();
