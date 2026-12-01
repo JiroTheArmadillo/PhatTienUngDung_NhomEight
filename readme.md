@@ -139,6 +139,7 @@ Trang báo cáo liệt kê nhân viên/ca làm việc. Trang chi tiết gọi `B
 |---|---|
 | `GD_DangNhap.php` | Trang đăng nhập thật; gọi `DangNhapController`. |
 | `GD_TrangChu.php` | Dashboard thật; yêu cầu đăng nhập và lấy thông tin/thống kê từ phiên/database. |
+| `menu-items.php` | Mảng `$menu` và mục sidebar dùng chung, lọc theo vai trò và đánh dấu trang hiện tại cho các giao diện PHP. |
 | `GD_QuanLyBanHang.php` | Màn hình bán hàng thật; giỏ hàng phía trình duyệt, gọi API thanh toán. |
 | `GD_QuanLyNhanVien.php` | Giao diện CRUD nhân viên/hồ sơ cá nhân thật. |
 | `GD_QuanLyNhaCungCap.php` | Giao diện CRUD nhà cung cấp thật. |

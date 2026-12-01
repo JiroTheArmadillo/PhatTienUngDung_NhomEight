@@ -55,68 +55,6 @@ if ($laChuDoanhNghiep) {
     }
 }
 
-$quyenHienTai = $laChuDoanhNghiep ? 'ChuDoanhNghiep' : $vaiTroGoc;
-
-// Cấu hình danh sách menu chính của hệ thống theo đúng phân quyền từng vai trò
-$menuTrangChu = array(
-    array(
-        'ten' => 'Quản lý Bán Hàng',
-        'file' => 'GD_QuanLyBanHang.php',
-        'quyen' => array('ChuDoanhNghiep', 'ThuNgan')
-    ),
-    array(
-        'ten' => $laChuDoanhNghiep ? 'Quản lý nhân viên' : 'Thông tin cá nhân',
-        'file' => 'GD_QuanLyNhanVien.php',
-        'quyen' => array('ChuDoanhNghiep', 'ThuNgan', 'ThuKho', 'NhanVien')
-    ),
-    array(
-        'ten' => 'Quản lý tồn kho',
-        'file' => 'GD_QuanLyTonKho.php',
-        'quyen' => array('ChuDoanhNghiep', 'ThuKho')
-    ),
-    array(
-        'ten' => 'Lập phiếu đặt hàng',
-        'file' => 'GD_LapPhieuDatHang.php',
-        'quyen' => array('ThuKho')
-    ),
-
-    
-    array(
-        'ten' => 'Lịch sử đặt hàng',
-        'file' => 'GD_LichSuDatHang.php',
-        'quyen' => array('ThuKho')
-    ),
-    array(
-        'ten' => 'Lập phiếu nhập kho',
-        'file' => 'GD_NhapKho.php',
-        'quyen' => array('ThuKho')
-    ),
-    array(
-        'ten' => 'Lịch sử nhập kho',
-        'file' => 'GD_LichSuNhapKho.php',
-        'quyen' => array('ThuKho')
-    ),
-
-    array(
-        'ten' => 'Duyệt phiếu đặt hàng',
-        'file' => 'GD_DuyetPhieuDatHang.php',
-        'quyen' => array('ChuDoanhNghiep')
-    ),
-    array(
-        'ten' => 'Xử lý hoàn trả',
-        'file' => 'GD_XuLyHoanTra.php',
-        'quyen' => array('ChuDoanhNghiep', 'ThuNgan')
-    ),
-    array(
-        'ten' => 'Quản lý Nhà Cung cấp',
-        'file' => 'GD_QuanLyNhaCungCap.php',
-        'quyen' => array('ChuDoanhNghiep')
-    ),
-    array(
-        'ten' => 'Báo cáo',
-        'file' => 'GD_BaoCao.php',
-        'quyen' => array('ChuDoanhNghiep')
-    )
 // Ca làm việc hiện tại của nhân viên đang đăng nhập (hiển thị ở thẻ "Ca làm việc"); null nếu không tải được.
 $caDangMo = null;
 $daTaiTrangThaiCa = false;
@@ -131,18 +69,6 @@ try {
     error_log('[TrangChu] Khong the tai trang thai ca lam viec: ' . $e->getMessage());
 }
 
-// Giữ các mục menu đúng theo giao diện HTML mẫu.
-// Chuc nang chua co file: hien thi nhan nhung khong dan den trang 404.
-$menuTrangChu = array(
-    array('ten' => 'Quản lý ca làm việc', 'file' => 'GD_QuanLyCaLamViec.php', 'chiChu' => false),
-    array('ten' => 'Quản lý Bán Hàng', 'file' => 'GD_QuanLyBanHang.php', 'chiChu' => false),
-    array('ten' => $laChuDoanhNghiep ? 'Quản lý nhân viên' : 'Thông tin cá nhân', 'file' => 'GD_QuanLyNhanVien.php', 'chiChu' => true),
-    array('ten' => 'Lập phiếu đặt hàng', 'file' => 'GD_LapPhieuDatHang.php', 'chiChu' => false),
-    array('ten' => 'Duyệt phiếu đặt hàng', 'file' => 'GD_DuyetPhieuDatHang.php', 'chiChu' => false),
-    array('ten' => 'Xử lý hoàn trả', 'file' => 'GD_XuLyHoanTra.php', 'chiChu' => false),
-    array('ten' => 'Quản lý Nhà Cung cấp', 'file' => 'GD_QuanLyNhaCungCap.php', 'chiChu' => false),
-    array('ten' => 'Báo cáo', 'file' => 'GD_BaoCao.php', 'chiChu' => false)
-);
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -203,16 +129,7 @@ $menuTrangChu = array(
 <body class="giao-dien-chung">
     <aside class="sidebar">
         <div class="logo">EIGHT STORE</div>
-        <a href="GD_TrangChu.php" class="active" aria-current="page">Trang chủ</a>
-        <?php foreach ($menuTrangChu as $muc): ?>
-            <?php if (!in_array($quyenHienTai, $muc['quyen'], true)) continue; ?>
-            <?php if (!$laChuDoanhNghiep && $muc['file'] !== 'GD_QuanLyNhanVien.php' && $muc['file'] !== 'GD_QuanLyCaLamViec.php') continue; ?>
-            <?php if (is_file(dirname(__FILE__) . '/' . $muc['file'])): ?>
-                <a href="<?php echo hTrangChu($muc['file']); ?>"><?php echo hTrangChu($muc['ten']); ?></a>
-            <?php else: ?>
-                <span class="side-disabled" title="Chức năng chưa khả dụng"><?php echo hTrangChu($muc['ten']); ?></span>
-            <?php endif; ?>
-        <?php endforeach; ?>
+        <?php require dirname(__FILE__) . '/menu-items.php'; ?>
         <form class="logout" method="post" action="logout.php">
             <input type="hidden" name="csrf_token" value="<?php echo hTrangChu(XacThuc::layTokenDangXuat()); ?>">
             <button type="submit">Đăng xuất</button>

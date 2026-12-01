@@ -48,16 +48,7 @@ function trangThaiNcc($status) { return $status === 'HoatDong' ? 'Hoạt động
 <body class="giao-dien-chung">
 <div class="sidebar">
     <div class="logo">EIGHT STORE</div>
-    
-         <a href="GD_TrangChu.php">dashboard</a>
-         <a href="GD_QuanLyCaLamViec.php">Quản lý ca làm việc</a>
-         <a href="GD_QuanLyBanHang.php">Quản lý Bán Hàng</a>
-        <a href="GD_QuanLyNhanVien.php" class="active" aria-current="page">quản lý nhân viên</a>
-        <a href="GD_QuanLyNhaCungCap.php">quản lý nhà cung cấp</a>
-        <a href="GD_LapPhieuDatHang.php">Lập phiếu đặt hàng</a>
-        <a href="GD_DuyetPhieuDatHang.php">Duyệt phiếu đặt hàng</a>
-        <a href="GD_XuLyHoanTra.php">Xử lý hoàn trả</a>       
-        <a href="GD_BaoCao.php" class="active" aria-current="page">Báo cáo</a>
+    <?php require dirname(__FILE__) . '/menu-items.php'; ?>
         <form method="post" action="logout.php">
         <input type="hidden" name="csrf_token" value="<?php echo h(XacThuc::layTokenDangXuat()); ?>">
         <button type="submit">Đăng xuất</button>
