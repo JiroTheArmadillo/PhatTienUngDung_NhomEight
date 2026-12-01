@@ -12,6 +12,10 @@ $self = basename($_SERVER['SCRIPT_NAME']);
 
 function hTonKho($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
 function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động' : 'Ngừng hoạt động'; }
+function dinhDangGia($gia) {
+    $chuoi = number_format((float) $gia, 2, ',', '.');
+    return rtrim(rtrim($chuoi, '0'), ',');
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -112,7 +116,7 @@ function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động'
                 <div class="detail-value"><b><?php echo hTonKho($ct->getTen()); ?></b></div>
 
                 <div class="detail-label">Giá bán:</div>
-                <div class="detail-value"><?php echo number_format($ct->getGiaBan(), 0, ',', '.'); ?> VNĐ</div>
+                <div class="detail-value"><?php echo dinhDangGia($ct->getGiaBan()); ?> VNĐ</div>
 
                 <div class="detail-label">Số lượng tồn hiện tại:</div>
                 <div class="detail-value"><b><?php echo (int) $ct->getSoLuongTon(); ?></b></div>
@@ -171,7 +175,7 @@ function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động'
 
                 <div class="form-group">
                     <label>Giá bán (VNĐ) *</label>
-                    <input type="number" name="gia_ban" min="1" step="100" value="<?php echo hTonKho($v['gia_ban']); ?>" class="<?php echo isset($e['gia_ban']) ? 'has-error' : ''; ?>">
+                    <input type="number" name="gia_ban" min="1" step="1" value="<?php echo hTonKho($v['gia_ban']); ?>" class="<?php echo isset($e['gia_ban']) ? 'has-error' : ''; ?>">
                     <?php if (isset($e['gia_ban'])): ?><div class="error-text"><?php echo hTonKho($e['gia_ban']); ?></div><?php endif; ?>
                 </div>
 
@@ -261,7 +265,7 @@ function trangThaiSp($status) { return $status === 'HoatDong' ? 'Hoạt động'
                         <tr class="<?php echo $dangChon ? 'selected-row' : ''; ?>">
                             <td><?php echo hTonKho($sp->getMaHienThi()); ?></td>
                             <td><b><?php echo hTonKho($sp->getTen()); ?></b></td>
-                            <td><?php echo number_format($sp->getGiaBan(), 0, ',', '.'); ?> đ</td>
+                            <td><?php echo dinhDangGia($sp->getGiaBan()); ?> đ</td>
                             <td>
                                 <span class="badge <?php echo $tonThap ? 'badge-low' : 'badge-ok'; ?>">
                                     <?php echo (int) $sp->getSoLuongTon(); ?>

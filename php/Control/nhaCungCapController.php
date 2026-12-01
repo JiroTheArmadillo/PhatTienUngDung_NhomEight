@@ -56,6 +56,9 @@ class NhaCungCapController
         if (!isset($loi['ten']) && $this->rep->tonTaiTen($ncc->getTen())) {
             $loi['ten'] = 'Tên nhà cung cấp đã tồn tại.';
         }
+        if (!isset($loi['email']) && $ncc->getEmail() !== '' && $this->rep->tonTaiEmail($ncc->getEmail())) {
+            $loi['email'] = 'Email nhà cung cấp đã được sử dụng.';
+        }
         if ($loi) return $this->bieuMau('them', 0, $this->giaTriTuEntity($ncc), $loi, '');
         try {
             $this->rep->batDauGiaoDich();
@@ -78,6 +81,9 @@ class NhaCungCapController
         $ncc = $this->entityTuPost(); $ncc->setMa($ma);
         $loi = $ncc->kiemTra();
         if (!isset($loi['ten']) && $this->rep->tonTaiTen($ncc->getTen(), $ma)) $loi['ten'] = 'Tên nhà cung cấp đã tồn tại.';
+        if (!isset($loi['email']) && $ncc->getEmail() !== '' && $this->rep->tonTaiEmail($ncc->getEmail(), $ma)) {
+            $loi['email'] = 'Email nhà cung cấp đã được sử dụng.';
+        }
         if ($loi) return $this->bieuMau('sua', $ma, $this->giaTriTuEntity($ncc), $loi, '');
         try {
             $this->rep->batDauGiaoDich(); $this->rep->capNhat($ncc); $this->rep->xacNhan();
@@ -117,5 +123,5 @@ class NhaCungCapController
     private function bieuMau($mode, $ma, $values, $errors, $loiChung)
     { return array('mode'=>$mode, 'ma'=>$ma, 'values'=>$values, 'errors'=>$errors, 'loiChung'=>$loiChung); }
     private function post($key) { return isset($_POST[$key]) ? trim((string) $_POST[$key]) : ''; }
-    private function chuyenHuong($type, $message) { $_SESSION['ncc_thongbao'] = array($type, $message); header('Location: GD_QuanLyNhaCungCap.php'); exit; }
+    private function chuyenHuong($type, $message) { $_SESSION['ncc_thongbao'] = array($type, $message); header('Location: ' . basename($_SERVER['SCRIPT_NAME'])); exit; }
 }
