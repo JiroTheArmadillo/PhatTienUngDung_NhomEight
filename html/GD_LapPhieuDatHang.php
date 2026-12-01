@@ -1,24 +1,21 @@
 <?php
-// Bật hiển thị lỗi
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-// 1. Nhúng class Xác thực của Thái, db.php và Control
 require_once dirname(__FILE__) . '/../php/XacThuc.php';
 require_once dirname(__FILE__) . '/../db.php';
 $conn = eightmart_mysqli_connection();
 require_once dirname(__FILE__) . '/../php/Control/lapPhieuDatHangControl.php';
 
-if (!isset($conn)) {
-    die("Lỗi: Không tìm thấy kết nối CSDL trong db.php!");
-}
-
-// Kích hoạt session và kiểm tra xác thực từ nhánh Thai
 $nguoiDung = XacThuc::yeuCauDangNhap();
+$laChuDoanhNghiep = isset($nguoiDung['vai_tro']) && $nguoiDung['vai_tro'] === 'ChuDoanhNghiep';
+
+
 $ma_nhan_vien = isset($nguoiDung['ma_nhan_vien']) ? (int)$nguoiDung['ma_nhan_vien'] : 0;
 $ten_nhan_vien = isset($nguoiDung['ho_ten']) ? $nguoiDung['ho_ten'] : '';
 if ($ma_nhan_vien <= 0) {
-    throw new Exception('Không xác định được nhân viên đang đăng nhập.');
+    die('Không xác định được nhân viên đang đăng nhập.');
+}
+
+function hDatHang($v) {
+    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 }
 
 $control = new LapPhieuDatHangControl($conn);
@@ -27,27 +24,24 @@ $loi_he_thong = '';
 $thong_bao_thanh_cong = false;
 $danh_sach_phieu_vua_tao = array();
 
-// 2. XỬ LÝ SUBMIT FORM (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_lap_phieu'])) {
     $ds_sp_duoc_chon = isset($_POST['chk_sp']) ? $_POST['chk_sp'] : array();
     $ds_ncc          = isset($_POST['ma_ncc']) ? $_POST['ma_ncc'] : array();
-    $ds_so_luong      = isset($_POST['so_luong_dat']) ? $_POST['so_luong_dat'] : array();
+    $ds_so_luong     = isset($_POST['so_luong_dat']) ? $_POST['so_luong_dat'] : array();
     $ds_don_gia      = isset($_POST['don_gia_nhap']) ? $_POST['don_gia_nhap'] : array();
 
-    // Gọi Control xử lý với mã nhân viên từ Session
-    $res = $control->xuLyLapPhieu($ma_nhan_vien, $ds_sp_duoc_chon, $ds_ncc, $ds_so_luong, $ds_don_gia);
+    $loiChiTiet = '';
+    $res = $control->xuLyLapPhieu($ma_nhan_vien, $ds_sp_duoc_chon, $ds_ncc, $ds_so_luong, $ds_don_gia, $loiChiTiet);
 
     if ($res) {
         $phieu_ids_str = is_array($res) ? implode(',', $res) : $res;
-        // Chuyển hướng sang GET để hiển thị thông báo & tránh lỗi resubmit khi F5
-        header("Location: GD_LapPhieuDatHang.php?success=1&phieu_ids=" . $phieu_ids_str);
+        header("Location: GD_LapPhieuDatHang.php?success=1&phieu_ids=" . urlencode($phieu_ids_str));
         exit();
     } else {
-        $loi_he_thong = "Vui lòng chọn sản phẩm, chọn Nhà cung cấp và nhập Số lượng hợp lệ (từ 1 đến 100)!";
+        $loi_he_thong = $loiChiTiet !== '' ? $loiChiTiet : "Vui lòng chọn sản phẩm, chọn Nhà cung cấp và nhập Số lượng hợp lệ (từ 1 đến 100)!";
     }
 }
 
-// 3. HIỂN THỊ THÔNG BÁO VÀ PHIẾU VỪA TẠO (GET)
 if (isset($_GET['success']) && $_GET['success'] == 1 && !empty($_GET['phieu_ids'])) {
     $thong_bao_thanh_cong = true;
     $list_id = explode(',', $_GET['phieu_ids']);
@@ -65,14 +59,14 @@ if (isset($_GET['success']) && $_GET['success'] == 1 && !empty($_GET['phieu_ids'
     }
 }
 
-// 4. LẤY DỮ LIỆU BẢNG SẢN PHẨM & NCC
 $result_sp = $control->layDanhSachSanPhamCanNhap();
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Lập Phiếu Đặt Hàng</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lập Phiếu Đặt Hàng - EIGHT STORE</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         .content h2 { font-size: 22px; margin-bottom: 15px; color: #2c3e50; }
@@ -93,21 +87,23 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
 
     <div class="sidebar">
         <div class="logo">EIGHT STORE</div>
-         <a href="GD_TrangChu.php">dashboard</a>
-         <a href="GD_QuanLyBanHang.php">Quản lý Bán Hàng</a>
-        <a href="GD_QuanLyNhanVien.php" class="active" aria-current="page">quản lý nhân viên</a>
-        <a href="GD_QuanLyNhaCungCap.php">quản lý nhà cung cấp</a>
-        <a href="GD_LapPhieuDatHang.php">Lập phiếu đặt hàng</a>
-        <a href="GD_DuyetPhieuDatHang.php">Duyệt phiếu đặt hàng</a>
-        <a href="GD_XuLyHoanTra.php">Xử lý hoàn trả</a>       
-        <a href="GD_BaoCao.php" class="active" aria-current="page">Báo cáo</a>
-        <a href="logout.php">Đăng xuất</a>
+        <a href="GD_TrangChu.php">Trang chủ</a>
+        <a href="GD_QuanLyTonKho.php">Quản lý tồn kho</a>
+        <a href="GD_ChonNhaCungCap.php">Chọn nhà cung cấp</a>
+        <a href="GD_LapPhieuDatHang.php" class="active" aria-current="page">Lập phiếu đặt hàng</a>
+        <a href="GD_LichSuDatHang.php">Lịch sử đặt hàng</a>
+        <a href="GD_NhapKho.php">Lập phiếu nhập kho</a>
+        <a href="GD_LichSuNhapKho.php">Lịch sử nhập kho</a>
+        <form method="post" action="logout.php">
+            <input type="hidden" name="csrf_token" value="<?php echo hDatHang(XacThuc::layTokenDangXuat()); ?>">
+            <button type="submit">Đăng xuất</button>
+        </form>
     </div>
 
     <div class="main-content">
         <div class="header">
             <div class="user-info">
-                Nhân viên thao tác: <b><?php echo htmlspecialchars($ten_nhan_vien); ?></b> (Mã NV: <b><?php echo htmlspecialchars($ma_nhan_vien); ?></b>)
+                Nhân viên thao tác: <b><?php echo hDatHang($ten_nhan_vien); ?></b> (Mã NV: <b><?php echo hDatHang($ma_nhan_vien); ?></b>)
             </div>
         </div>
 
@@ -115,7 +111,7 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
             <h2>Lập Phiếu Đề Nghị Đặt Hàng</h2>
 
             <?php if (!empty($loi_he_thong)): ?>
-                <div class="alert-danger">✕ <?php echo htmlspecialchars($loi_he_thong); ?></div>
+                <div class="alert-danger">✕ <?php echo hDatHang($loi_he_thong); ?></div>
             <?php endif; ?>
 
             <?php if ($thong_bao_thanh_cong && !empty($danh_sach_phieu_vua_tao)): ?>
@@ -123,17 +119,17 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
                     ✓ <b>Lập phiếu đề nghị đặt hàng thành công!</b> Đã tạo <?php echo count($danh_sach_phieu_vua_tao); ?> phiếu ở trạng thái <b>'ChoDuyet'</b>.
                 </div>
 
-                <?php foreach ($danh_sach_phieu_vua_tao as $item): 
+                <?php foreach ($danh_sach_phieu_vua_tao as $item):
                     $info = $item['info'];
                     $detail = $item['detail'];
                 ?>
                     <div class="phieu-card">
                         <h3 style="color: #27ae60; margin-bottom: 10px;">THÔNG TIN PHIẾU ĐẶT HÀNG VỪA TẠO</h3>
                         <p><b>Mã phiếu:</b> PDH<?php echo str_pad($info['ma_phieu_de_nghi_dat_hang'], 4, '0', STR_PAD_LEFT); ?></p>
-                        <p><b>Ngày lập:</b> <?php echo $info['ngay_lap']; ?></p>
-                        <p><b>Nhân viên lập:</b> <?php echo htmlspecialchars($info['ten_nv']); ?></p>
-                        <p><b>Nhà cung cấp:</b> <?php echo htmlspecialchars($info['ten_nha_cung_cap']); ?></p>
-                        <p><b>Trạng thái:</b> <span style="color: #e67e22; font-weight: bold;"><?php echo $info['trang_thai']; ?></span></p>
+                        <p><b>Ngày lập:</b> <?php echo hDatHang($info['ngay_lap']); ?></p>
+                        <p><b>Nhân viên lập:</b> <?php echo hDatHang($info['ten_nv']); ?></p>
+                        <p><b>Nhà cung cấp:</b> <?php echo hDatHang($info['ten_nha_cung_cap']); ?></p>
+                        <p><b>Trạng thái:</b> <span style="color: #e67e22; font-weight: bold;"><?php echo hDatHang($info['trang_thai']); ?></span></p>
 
                         <h4 style="margin-top: 15px; margin-bottom: 8px;">Chi tiết sản phẩm đặt:</h4>
                         <table style="margin-top: 0;">
@@ -148,8 +144,8 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
                             <tbody>
                                 <?php foreach ($detail as $ct): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars($ct['ten_san_pham']); ?></td>
-                                        <td><b><?php echo $ct['so_luong']; ?></b></td>
+                                        <td><?php echo hDatHang($ct['ten_san_pham']); ?></td>
+                                        <td><b><?php echo (int)$ct['so_luong']; ?></b></td>
                                         <td><?php echo number_format($ct['don_gia'], 0, ',', '.'); ?> đ</td>
                                         <td><?php echo number_format($ct['so_luong'] * $ct['don_gia'], 0, ',', '.'); ?> đ</td>
                                     </tr>
@@ -170,7 +166,7 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
             <form method="POST">
                 <input type="hidden" name="action_lap_phieu" value="1">
                 <p style="font-size: 14px; color: #7f8c8d; margin-bottom: 10px;">
-                    <i>(Tích chọn sản phẩm, chọn Nhà cung cấp và nhập số lượng đặt để xác nhận)</i>
+                    <i>(Chỉ hiển thị sản phẩm dưới mức tồn tối thiểu đã được gán nhà cung cấp hợp tác. Tích chọn sản phẩm, chọn Nhà cung cấp, kiểm tra Đơn giá nhập và nhập Số lượng đặt)</i>
                 </p>
 
                 <table>
@@ -179,47 +175,52 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
                             <th style="width: 40px; text-align: center;">Chọn</th>
                             <th>Mã SP</th>
                             <th>Tên Sản Phẩm</th>
-                            <th style="text-align: center;">Số Lượng Tồn</th>
+                            <th style="text-align: center;">Tồn / Tối thiểu</th>
                             <th>Chọn Nhà Cung Cấp</th>
+                            <th>Đơn Giá Nhập (đ)</th>
                             <th>Số Lượng Đặt (≤ 100)</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if ($result_sp && $result_sp->num_rows > 0): ?>
-                            <?php while ($sp = $result_sp->fetch_assoc()): 
-                                $sp_id = $sp['ma_san_pham'];
-                                $don_gia_dap = $sp['gia_ban'] * 0.7;
+                            <?php while ($sp = $result_sp->fetch_assoc()):
+                                $sp_id = (int)$sp['ma_san_pham'];
+                                $don_gia_goi_y = round($sp['gia_ban'] * 0.7);
                                 $list_ncc = $control->layDanhSachNCCTheoSanPham($sp_id);
+                                $goi_y_sl = max(1, min(100, (int)$sp['muc_ton_muc_tieu'] - (int)$sp['so_luong_ton']));
                             ?>
                                 <tr>
                                     <td style="text-align: center;">
                                         <input type="checkbox" name="chk_sp[]" value="<?php echo $sp_id; ?>" style="transform: scale(1.2);">
-                                        <input type="hidden" name="don_gia_nhap[<?php echo $sp_id; ?>]" value="<?php echo $don_gia_dap; ?>">
                                     </td>
                                     <td>SP<?php echo str_pad($sp_id, 3, '0', STR_PAD_LEFT); ?></td>
-                                    <td><b><?php echo htmlspecialchars($sp['ten_san_pham']); ?></b></td>
+                                    <td><b><?php echo hDatHang($sp['ten_san_pham']); ?></b></td>
                                     <td style="text-align: center;">
-                                        <span style="color: #e74c3c; font-weight: bold;"><?php echo $sp['so_luong_ton']; ?></span>
+                                        <span style="color: #e74c3c; font-weight: bold;"><?php echo (int)$sp['so_luong_ton']; ?></span>
+                                        / <?php echo (int)$sp['muc_ton_toi_thieu']; ?>
                                     </td>
                                     <td>
                                         <select name="ma_ncc[<?php echo $sp_id; ?>]" style="width: 100%;">
                                             <option value="" selected>-- Chọn Nhà Cung Cấp --</option>
                                             <?php foreach ($list_ncc as $ncc): ?>
-                                                <option value="<?php echo $ncc['ma_nha_cung_cap']; ?>">
-                                                    <?php echo htmlspecialchars($ncc['ten_nha_cung_cap']); ?>
+                                                <option value="<?php echo (int)$ncc['ma_nha_cung_cap']; ?>">
+                                                    <?php echo hDatHang($ncc['ten_nha_cung_cap']); ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
                                     </td>
                                     <td>
-                                        <input type="number" name="so_luong_dat[<?php echo $sp_id; ?>]" min="1" max="100" value="" placeholder="Nhập SL" style="width: 90px;">
+                                        <input type="number" name="don_gia_nhap[<?php echo $sp_id; ?>]" min="1" step="100" value="<?php echo $don_gia_goi_y; ?>" readonly style="width: 120px;">
+                                    </td>
+                                    <td>
+                                        <input type="number" name="so_luong_dat[<?php echo $sp_id; ?>]" min="1" max="100" value="<?php echo $goi_y_sl; ?>" placeholder="Nhập SL" style="width: 90px;">
                                     </td>
                                 </tr>
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">
-                                    Hiện không có sản phẩm nào cần lập phiếu đặt hàng.
+                                <td colspan="7" style="text-align: center; color: #7f8c8d; padding: 20px;">
+                                    Hiện không có sản phẩm nào cần lập phiếu đặt hàng (hoặc các sản phẩm thiếu hàng chưa được gán nhà cung cấp).
                                 </td>
                             </tr>
                         <?php endif; ?>

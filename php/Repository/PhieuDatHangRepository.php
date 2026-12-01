@@ -32,12 +32,22 @@ class PhieuDatHangRepository {
     }
 
     public function getSanPhamCanNhap() {
-        // Lấy sản phẩm dưới mức tồn tối thiểu chưa có trong phiếu đang chờ duyệt.
+        // Chỉ lấy sản phẩm đang hoạt động, tồn kho <= mức tối thiểu,
+        // ĐÃ được gán ít nhất 1 nhà cung cấp đang hoạt động (qua UC42),
+        // và chưa nằm trong phiếu đề nghị đặt hàng nào đang 'ChoDuyet'.
         $sql = "SELECT sp.ID AS ma_san_pham, sp.TenSanPham AS ten_san_pham,
-                       sp.GiaBan AS gia_ban, sp.SoLuongTon AS so_luong_ton
+                       sp.GiaBan AS gia_ban, sp.SoLuongTon AS so_luong_ton,
+                       sp.MucTonToiThieu AS muc_ton_toi_thieu,
+                       sp.MucTonMucTieu AS muc_ton_muc_tieu
                   FROM SanPham sp
                  WHERE sp.SoLuongTon <= sp.MucTonToiThieu
                    AND sp.TrangThai = 'HoatDong'
+                   AND EXISTS (
+                       SELECT 1
+                         FROM NhaCungCap_SanPham ns
+                         INNER JOIN NhaCungCap n ON n.ID = ns.NhaCungCapID
+                        WHERE ns.SanPhamID = sp.ID AND n.TrangThai = 'HoatDong'
+                   )
                    AND NOT EXISTS (
                        SELECT 1
                          FROM ChiTietPhieuDeNghiDatHang ct
@@ -50,7 +60,6 @@ class PhieuDatHangRepository {
         return $result;
     }
 
-    // Nhận trực tiếp đối tượng Entity PhieuDeNghiDatHang
     public function savePhieuDatHang(PhieuDeNghiDatHang $phieu) {
         $transactionStarted = false;
         try {
@@ -71,7 +80,7 @@ class PhieuDatHangRepository {
                     WHERE ns.NhaCungCapID = ? AND ns.SanPhamID = ? AND n.TrangThai = 'HoatDong'",
                     array((int)$phieu->getMaNhaCungCap(), (int)$ct->getMaSanPham()));
                 if ((int)eightmart_mysqli_fetch_value($kiemTraNcc) === 0) {
-                    throw new InvalidArgumentException('Nhà cung cấp không cung cấp sản phẩm đã chọn.');
+                    throw new InvalidArgumentException('Nhà cung cấp không cung cấp sản phẩm đã chọn hoặc đã ngừng hoạt động.');
                 }
                 $st = eightmart_mysqli_execute("INSERT INTO ChiTietPhieuDeNghiDatHang
                     (SoLuong, DonGia, SanPhamID, PhieuDeNghiDatHangID, NhaCungCapID)
