@@ -75,22 +75,7 @@ function dinhDangGia($gia) {
 <body class="giao-dien-chung">
 <div class="sidebar">
     <div class="logo">EIGHT STORE</div>
-    <a href="GD_TrangChu.php">Trang chủ</a>
-    <?php if ($laChuDoanhNghiep): ?>
-        <a href="GD_QuanLyBanHang.php">Quản lý Bán Hàng</a>
-        <a href="GD_QuanLyNhanVien.php">Quản lý nhân viên</a>
-        <a href="GD_QuanLyTonKho.php" class="active" aria-current="page">Quản lý tồn kho</a>
-        <a href="GD_DuyetPhieuDatHang.php">Duyệt phiếu đặt hàng</a>
-        <a href="GD_XuLyHoanTra.php">Xử lý hoàn trả</a>
-        <a href="GD_QuanLyNhaCungCap.php">Quản lý nhà cung cấp</a>
-        <a href="GD_BaoCao.php">Báo cáo</a>
-    <?php else: ?>
-        <a href="GD_QuanLyTonKho.php" class="active" aria-current="page">Quản lý tồn kho</a>
-        <a href="GD_LapPhieuDatHang.php">Lập phiếu đặt hàng</a>
-        <a href="GD_LichSuDatHang.php">Lịch sử đặt hàng</a>
-        <a href="GD_NhapKho.php">Lập phiếu nhập kho</a>
-        <a href="GD_LichSuNhapKho.php">Lịch sử nhập kho</a>
-    <?php endif; ?>
+    <?php require dirname(__FILE__) . '/menu-items.php'; ?>
     <form method="post" action="logout.php">
         <input type="hidden" name="csrf_token" value="<?php echo hTonKho(XacThuc::layTokenDangXuat()); ?>">
         <button type="submit">Đăng xuất</button>

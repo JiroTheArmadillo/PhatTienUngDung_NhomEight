@@ -79,12 +79,7 @@ if ($maSPDangChon > 0) {
 <body class="giao-dien-chung">
 <div class="sidebar">
     <div class="logo">EIGHT STORE</div>
-    <a href="GD_TrangChu.php">Trang chủ</a>
-    <a href="GD_QuanLyTonKho.php" class="active" aria-current="page">Quản lý tồn kho</a>
-    <a href="GD_LapPhieuDatHang.php">Lập phiếu đặt hàng</a>
-    <a href="GD_LichSuDatHang.php">Lịch sử đặt hàng</a>
-    <a href="GD_NhapKho.php">Lập phiếu nhập kho</a>
-    <a href="GD_LichSuNhapKho.php">Lịch sử nhập kho</a>
+    <?php require dirname(__FILE__) . '/menu-items.php'; ?>
     <form method="post" action="logout.php">
         <input type="hidden" name="csrf_token" value="<?php echo hChonNcc(XacThuc::layTokenDangXuat()); ?>">
         <button type="submit">Đăng xuất</button>

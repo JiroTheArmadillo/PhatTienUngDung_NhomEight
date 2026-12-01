@@ -135,13 +135,7 @@ try {
 </style></head>
 <body class="giao-dien-chung">
 <aside class="sidebar"><div class="logo">EIGHT STORE</div><nav>
-<a href="GD_TrangChu.php">Trang chủ</a>
-<a href="GD_QuanLyCaLamViec.php">Quản lý ca làm việc</a>
-<a href="GD_QuanLyBanHang.php">Quản lý bán hàng</a>
-<?php if ($laChu): ?><a href="GD_QuanLyNhanVien.php">Quản lý nhân viên</a><?php endif; ?>
-<a href="GD_QuanLyNhaCungCap.php">Quản lý nhà cung cấp</a><a href="GD_LapPhieuDatHang.php">Lập phiếu đặt hàng</a>
-<?php if ($laChu): ?><a href="GD_DuyetPhieuDatHang.php">Duyệt phiếu đặt hàng</a><?php endif; ?>
-<a href="GD_XuLyHoanTra.php">Xử lý hoàn trả</a><a href="GD_BaoCao.php" class="active" aria-current="page">Báo cáo doanh thu</a>
+<?php require dirname(__FILE__) . '/menu-items.php'; ?>
 </nav><form method="post" action="logout.php"><input type="hidden" name="csrf_token" value="<?php echo bcH(XacThuc::layTokenDangXuat()); ?>"><button type="submit">Đăng xuất</button></form></aside>
 <main class="main-content"><header class="header"><span>EightMart / Báo cáo</span><b><?php echo bcH(isset($nguoiDung['ho_ten']) ? $nguoiDung['ho_ten'] : 'Người dùng'); ?></b></header>
 <div class="content"><div class="title-row"><div><h1><?php echo bcH($tieuDe); ?></h1></div><button type="button" class="print-hide" onclick="window.print()">In báo cáo</button></div>

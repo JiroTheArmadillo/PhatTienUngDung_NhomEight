@@ -87,13 +87,7 @@ $result_sp = $control->layDanhSachSanPhamCanNhap();
 
     <div class="sidebar">
         <div class="logo">EIGHT STORE</div>
-        <a href="GD_TrangChu.php">Trang chủ</a>
-        <a href="GD_QuanLyTonKho.php">Quản lý tồn kho</a>
-        <a href="GD_ChonNhaCungCap.php">Chọn nhà cung cấp</a>
-        <a href="GD_LapPhieuDatHang.php" class="active" aria-current="page">Lập phiếu đặt hàng</a>
-        <a href="GD_LichSuDatHang.php">Lịch sử đặt hàng</a>
-        <a href="GD_NhapKho.php">Lập phiếu nhập kho</a>
-        <a href="GD_LichSuNhapKho.php">Lịch sử nhập kho</a>
+        <?php require dirname(__FILE__) . '/menu-items.php'; ?>
         <form method="post" action="logout.php">
             <input type="hidden" name="csrf_token" value="<?php echo hDatHang(XacThuc::layTokenDangXuat()); ?>">
             <button type="submit">Đăng xuất</button>
