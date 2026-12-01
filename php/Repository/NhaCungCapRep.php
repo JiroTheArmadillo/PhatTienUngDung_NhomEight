@@ -39,6 +39,12 @@ class NhaCungCapRep
         return (int) eightmart_mysqli_fetch_value($st) > 0;
     }
 
+    public function tonTaiEmail($email, $boQuaMa = 0)
+    {
+        $st = eightmart_mysqli_execute('SELECT COUNT(*) FROM NhaCungCap WHERE Email = ? AND ID <> ?', array($email, (int) $boQuaMa));
+        return (int) eightmart_mysqli_fetch_value($st) > 0;
+    }
+
     public function them(NhaCungCap $ncc)
     {
         $st = eightmart_mysqli_execute('INSERT INTO NhaCungCap
