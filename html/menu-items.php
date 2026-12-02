@@ -13,7 +13,7 @@ $menu = array(
     array(
         'ten' => 'Quản lý ca làm việc',
         'file' => 'GD_QuanLyCaLamViec.php',
-        'quyen' => array('ChuDoanhNghiep', 'ThuNgan', 'ThuKho', 'NhanVien')
+        'quyen' => array('ChuDoanhNghiep', 'ThuNgan', 'NhanVien')
     ),
     array(
         'ten' => 'Quản lý Bán Hàng',
