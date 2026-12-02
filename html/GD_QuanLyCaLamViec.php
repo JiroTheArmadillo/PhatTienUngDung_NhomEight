@@ -4,6 +4,12 @@ require_once dirname(__FILE__) . '/../php/Control/caLamViecController.php';
 require_once dirname(__FILE__) . '/../php/XacThuc.php';
 
 $nguoiDung = XacThuc::yeuCauDangNhap();
+$vaiTro = isset($nguoiDung['vai_tro']) ? strtolower(trim((string)$nguoiDung['vai_tro'])) : '';
+$coQuyenCa = in_array($vaiTro, array('quanly', 'chudoanhnghiep', 'thungan'), true);
+if (!$coQuyenCa) {
+    header('HTTP/1.1 403 Forbidden');
+    exit('Bạn không có quyền truy cập chức năng Quản lý ca làm việc.');
+}
 $maNhanVien = isset($nguoiDung['ma_nhan_vien']) ? (int)$nguoiDung['ma_nhan_vien'] : 0;
 
 // Thông báo sau khi xử lý xong (bắt đầu / kết thúc ca, hủy đơn)
