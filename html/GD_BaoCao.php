@@ -186,8 +186,16 @@ bcCot($labels, $values, '#3478c7', 640);
 </div>
 <section class="panel"><div class="panel-heading"><h2>Hóa đơn đã thanh toán</h2><span class="badge"><?php echo (int)$stats['so_don']; ?> hóa đơn</span></div>
 <div class="table-scroll"><table><thead><tr><th>HÓA ĐƠN</th><th>THANH TOÁN LÚC</th><th>CA</th><th>NHÂN VIÊN</th><th>PHƯƠNG THỨC</th><th class="num">DOANH THU</th></tr></thead><tbody>
-<?php foreach ($report['hoa_don'] as $hd): ?><tr><td>HD<?php echo (int)$hd['ma_hoa_don']; ?></td><td><?php echo $hd['thoi_gian'] ? bcH(bcNgay($hd['thoi_gian'])) : 'Chưa có thời gian'; ?></td><td>#<?php echo (int)$hd['ma_ca']; ?></td><td><?php echo bcH($hd['nhan_vien']); ?></td><td><span class="method"><?php echo bcH($hd['phuong_thuc'] === 'TienMat' ? 'Tiền mặt' : ($hd['phuong_thuc'] === 'ChuyenKhoan' ? 'Chuyển khoản' : 'Khác')); ?></span></td><td class="num"><?php echo bcTien($hd['tong_tien']); ?></td></tr><?php endforeach; ?>
+<?php foreach ($report['hoa_don'] as $hd): ?><tr><td>HD<?php echo (int)$hd['ma_hoa_don']; ?></td><td><?php echo $hd['thoi_gian'] ? bcH(bcNgay($hd['thoi_gian'])) : 'Chưa có thời gian'; ?></td><td>#<?php echo (int)$hd['ma_ca']; ?></td><td><?php echo bcH($hd['nhan_vien']); ?></td><td><span class="method"><?php echo bcH($hd['phuong_thuc'] === 'TienMat' ? 'Tiền mặt' : ($hd['phuong_thuc'] === 'ChuyenKhoan' ? 'Chuyển khoản' : 'Khác')); ?></span></td><td class="num">
+    <?php echo bcTien($hd['doanh_thu_thuc']); ?>
+    <?php if ($hd['tien_hoan'] > 0): ?>
+        <div style="font-size:11px;color:#c0392b;">Đã hoàn: -<?php echo bcTien($hd['tien_hoan']); ?></div>
+    <?php endif; ?>
+</td></tr><?php endforeach; ?>
 <?php if (!$report['hoa_don']): ?><tr><td colspan="6">Không có hóa đơn đã thanh toán trong phạm vi đã chọn.</td></tr><?php endif; ?>
-</tbody></table></div><div class="table-total"><span>Trung bình / hóa đơn: <b><?php echo bcTien($stats['trung_binh']); ?></b></span><b>Tổng: <?php echo bcTien($stats['doanh_thu']); ?></b></div></section>
+</tbody></table></div><div class="table-total">
+    <span>Trung bình / hóa đơn: <b><?php echo bcTien($stats['trung_binh']); ?></b><?php if ($stats['tong_hoan_tra'] > 0): ?> · Đã trừ hoàn trả: <b style="color:#c0392b;">-<?php echo bcTien($stats['tong_hoan_tra']); ?></b><?php endif; ?></span>
+    <b>Tổng: <?php echo bcTien($stats['doanh_thu']); ?></b>
+</div></section>
 <p class="footnote">Doanh thu tính theo tổng tiền hóa đơn, chưa trừ các khoản hoàn tiền. Báo cáo chỉ tổng hợp hóa đơn HoanThanh có thanh toán DaThanhToan. Mỗi hóa đơn dùng phương thức và thời điểm của lần thanh toán thành công cuối cùng.</p>
 <?php endif; ?></div></main></body></html>
