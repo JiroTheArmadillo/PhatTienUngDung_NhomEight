@@ -58,6 +58,11 @@ $menu = array(
         'quyen' => array('ChuDoanhNghiep')
     ),
     array(
+        'ten' => 'Xử lý hoàn trả',
+        'file' => 'GD_XuLyHoanTra.php',
+        'quyen' => array('ChuDoanhNghiep', 'ThuNgan')
+    ),
+    array(
         'ten' => 'Quản lý Nhà Cung cấp',
         'file' => 'GD_QuanLyNhaCungCap.php',
         'quyen' => array('ChuDoanhNghiep')
