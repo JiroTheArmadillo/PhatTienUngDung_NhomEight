@@ -75,6 +75,7 @@ class BaoCao
         }
         $id = $this->id($id);
         // Chap nhan ca trang thai du lieu mau (HoanThanh/DaThanhToan) va API ban hang (DaThanhToan/ThanhCong).
+        // Schema hien tai: HoaDon = HoanThanh; ThanhToan = ThanhCong.
         // EXISTS giup moi hoa don chi duoc tinh mot lan du co nhieu dong thanh toan.
         $sql = "SELECT COUNT(*) AS tong_hoa_don,
                        COALESCE(SUM(h.TongTien), 0) AS tong_doanh_thu
@@ -84,7 +85,7 @@ class BaoCao
                   AND EXISTS (
                       SELECT 1 FROM ThanhToan t
                       WHERE t.HoaDonID = h.ID
-                        AND t.TrangThai IN ('DaThanhToan', 'ThanhCong')
+                        AND t.TrangThai = 'ThanhCong'
                   )";
         $rows = $this->rows($sql);
         return $rows[0];
@@ -164,11 +165,10 @@ class BaoCao
                 FROM HoaDon h
                 INNER JOIN NhanVien nv ON nv.ID = h.NhanVienID
                 INNER JOIN ThanhToan t ON t.HoaDonID = h.ID
-                WHERE h.TrangThai IN ('HoanThanh', 'DaThanhToan')
-                  AND t.TrangThai IN ('DaThanhToan', 'ThanhCong')
+                WHERE h.TrangThai = 'HoanThanh'
+                  AND t.TrangThai = 'ThanhCong'
                   AND t.ID = (SELECT MAX(t2.ID) FROM ThanhToan t2
-                              WHERE t2.HoaDonID = h.ID
-                                AND t2.TrangThai IN ('DaThanhToan', 'ThanhCong'))";
+                              WHERE t2.HoaDonID = h.ID AND t2.TrangThai = 'ThanhCong')";
         $st = eightmart_mysqli_execute($sql . $where . ' ORDER BY t.ThoiGian DESC, h.ID DESC', $params);
         $hoaDon = eightmart_mysqli_fetch_all_assoc($st);
         $stats = array('doanh_thu'=>0, 'so_don'=>count($hoaDon), 'tien_mat'=>0,
