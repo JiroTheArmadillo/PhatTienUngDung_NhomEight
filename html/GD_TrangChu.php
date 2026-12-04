@@ -1,9 +1,5 @@
 <?php
-/**
- * GIAO DIỆN TRANG CHỦ - EIGHT STORE
- * Hiển thị menu điều hướng phân quyền theo vai trò tài khoản (QuanLy/ChuDoanhNghiep, ThuKho, ThuNgan, NhanVien).
- * Tương thích PHP 5.2 trở lên.
- */
+
 require_once dirname(__FILE__) . '/../php/XacThuc.php';
 require_once dirname(__FILE__) . '/../db.php';
 

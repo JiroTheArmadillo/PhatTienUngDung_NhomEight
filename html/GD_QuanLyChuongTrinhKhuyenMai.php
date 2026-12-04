@@ -19,21 +19,11 @@ if (!isset($nguoiDungDangNhap['vai_tro']) || $nguoiDungDangNhap['vai_tro'] !== '
 require_once dirname(__FILE__) . '/../php/Control/chuongTrinhKhuyenMaiController.php';
 $controller = new ChuongTrinhKhuyenMaiController();
 $vm = $controller->xuLy();
-$laChuDoanhNghiep = isset($nguoiDungDangNhap['vai_tro']) && $nguoiDungDangNhap['vai_tro'] === 'ChuDoanhNghiep';
+$vaiTroHienThi = $nguoiDungDangNhap['vai_tro'] === 'ChuDoanhNghiep' ? 'Chủ doanh nghiệp' : 'Nhân viên';
 
 // Tên file hiện tại (GD_QuanLyKhuyenMai.php), dùng cho link và action của form
 // để mọi thao tác đều gửi về chính trang này.
 $self = basename($_SERVER['SCRIPT_NAME']);
-$menuTrangChu = array(
-    array('ten' => 'Quản lý Bán Hàng', 'file' => 'GD_QuanLyBanHang.php', 'chiChu' => true),
-    array('ten' => $laChuDoanhNghiep ? 'Quản lý nhân viên' : 'Thông tin cá nhân', 'file' => 'GD_QuanLyNhanVien.php', 'chiChu' => false),
-    array('ten' => 'Lập phiếu đặt hàng', 'file' => 'GD_LapPhieuDatHang.php', 'chiChu' => true),
-    array('ten' => 'Duyệt phiếu đặt hàng', 'file' => 'GD_DuyetPhieuDatHang.php', 'chiChu' => true),
-    array('ten' => 'Xử lý hoàn trả', 'file' => 'GD_XuLyHoanTra.php', 'chiChu' => true),
-    array('ten' => 'Quản lý Nhà Cung cấp', 'file' => 'GD_QuanLyNhaCungCap.php', 'chiChu' => true),
-    array('ten' => 'Quản lý chương trình khuyến mãi', 'file' => 'GD_QuanLyChuongTrinhKhuyenMai.php', 'chiChu' => true),
-    array('ten' => 'Báo cáo', 'file' => 'GD_BaoCao.php', 'chiChu' => true)
-);
 
 // Hàm h(): chống XSS. Mọi dữ liệu in ra HTML đều phải đi qua hàm này.
 function h($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
@@ -68,7 +58,7 @@ function hienNgay($v)
     <title>Quản lý khuyến mãi - EIGHT STORE</title>
     <link rel="stylesheet" href="khung-giao-dien.css">
     <style>
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         h2 { margin-bottom: 15px; color: #2c3e50; }
 
         /* Các loại nút */
@@ -113,30 +103,20 @@ function hienNgay($v)
 <body class="giao-dien-chung">
 
     <!-- ========== THANH MENU BÊN TRÁI ========== -->
-    <aside class="sidebar">
+    <div class="sidebar">
         <div class="logo">EIGHT STORE</div>
-        <a href="GD_TrangChu.php"<?php if ($self === 'GD_TrangChu.php') echo ' class="active" aria-current="page"'; ?>>Trang chủ</a>
-        <?php foreach ($menuTrangChu as $muc): ?>
-            <?php if ($muc['chiChu'] && !$laChuDoanhNghiep) continue; ?>
-            <?php if (is_file(dirname(__FILE__) . '/' . $muc['file'])): ?>
-                <a href="<?php echo h($muc['file']); ?>"<?php if ($self === $muc['file']) echo ' class="active" aria-current="page"'; ?>><?php echo h($muc['ten']); ?></a>
-            <?php else: ?>
-                <span class="side-disabled" title="Chức năng chưa khả dụng"><?php echo h($muc['ten']); ?></span>
-            <?php endif; ?>
-        <?php endforeach; ?>
-        <a href="GD_BaoCao.php">Báo cáo doanh thu</a>
-        <form class="logout" method="post" action="logout.php">
+        <?php require dirname(__FILE__) . '/menu-items.php'; ?>
+        <form method="post" action="logout.php">
             <input type="hidden" name="csrf_token" value="<?php echo h(XacThuc::layTokenDangXuat()); ?>">
             <button type="submit">Đăng xuất</button>
         </form>
-    </aside>
+    </div>
 
     <div class="main-content">
 
         <!-- Dòng chào người dùng đang đăng nhập -->
         <div class="header">
-            <span>Chào mừng, <b><?php echo h($nguoiDungDangNhap['ho_ten']); ?>
-                (<?php echo h($nguoiDungDangNhap['vai_tro'] === 'ChuDoanhNghiep' ? 'Chủ doanh nghiệp' : 'Nhân viên'); ?>)</b></span>
+            <span>Chào mừng, <b><?php echo h($nguoiDungDangNhap['ho_ten']); ?> (<?php echo h($vaiTroHienThi); ?>)</b></span>
         </div>
 
         <div class="content">
