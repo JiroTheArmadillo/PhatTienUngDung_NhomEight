@@ -268,11 +268,11 @@ INSERT INTO ChiTietHoaDon (SoLuong, HoaDonID, DonGia, ThanhTien, SanPhamID) VALU
 (2, 6, 45000.0000, 90000.0000, 4);
 
 INSERT INTO ThanhToan (PhuongThucThanhToan, SoTien, TrangThai, ThoiGian, HoaDonID, KhachHangID) VALUES
-('TienMat',     68000.0000, 'DaThanhToan', '2026-11-03 09:31:00', 1, 1),
-('ChuyenKhoan', 81000.0000, 'DaThanhToan', '2026-11-03 10:16:00', 2, 2),
-('TienMat',     76500.0000, 'DaThanhToan', '2026-11-03 18:21:00', 3, 3),
-('ChuyenKhoan', 91000.0000, 'DaThanhToan', '2026-11-04 08:46:00', 4, 1),
-('TienMat',     85000.0000, 'DaThanhToan', '2026-11-05 09:11:00', 6, 3);
+('TienMat',     68000.0000, 'ThanhCong', '2026-11-03 09:31:00', 1, 1),
+('ChuyenKhoan', 81000.0000, 'ThanhCong', '2026-11-03 10:16:00', 2, 2),
+('TienMat',     76500.0000, 'ThanhCong', '2026-11-03 18:21:00', 3, 3),
+('ChuyenKhoan', 91000.0000, 'ThanhCong', '2026-11-04 08:46:00', 4, 1),
+('TienMat',     85000.0000, 'ThanhCong', '2026-11-05 09:11:00', 6, 3);
 
 INSERT INTO PhieuYeuCauTraHang (HoaDonID, LyDoHoanTra, LyDoTuChoi, NhanVienID, KhachHangID, NgayTao, TrangThai) VALUES
 (1, 'Sản phẩm bị lỗi', NULL,              2, 1, '2026-11-03 10:00:00', 'ChoDuyet'),

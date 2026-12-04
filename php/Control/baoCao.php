@@ -86,6 +86,7 @@ class BaoCao
                       SELECT 1 FROM ThanhToan t
                       WHERE t.HoaDonID = h.ID
                         AND t.TrangThai = 'ThanhCong'
+                        AND t.TrangThai = 'ThanhCong'
                   )";
         $rows = $this->rows($sql);
         return $rows[0];
