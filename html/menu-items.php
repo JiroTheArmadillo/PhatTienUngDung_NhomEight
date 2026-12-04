@@ -68,6 +68,11 @@ $menu = array(
         'quyen' => array('ChuDoanhNghiep')
     ),
     array(
+        'ten' => 'Quản lý khuyến mãi',
+        'file' => 'GD_QuanLyChuongTrinhKhuyenMai.php',
+        'quyen' => array('ChuDoanhNghiep')
+    ),
+    array(
         'ten' => 'Báo cáo',
         'file' => 'GD_BaoCao.php',
         'quyen' => array('ChuDoanhNghiep'),
