@@ -132,6 +132,40 @@ try {
 @media(max-width:700px){.charts .panel{padding:18px 14px 16px}.bc-chart{height:250px}.bc-chart-scroll{padding-top:36px}.bc-bar-label{font-size:11px}}
 @media print{.bc-chart-scroll{overflow:visible}.bc-chart{min-width:0!important}.bc-bar,.bc-bar.is-peak{background:#377ac7!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bc-bar.is-zero{background:#dce6f2!important}.bc-bar-label{font-size:9px}.bc-x-label,.bc-y-axis span{font-size:10px}}
 
+</style><style>
+body.giao-dien-chung{background:#f3f6f9;color:#2f3b47}
+body.giao-dien-chung .sidebar{width:260px;background:#2c3e50}
+body.giao-dien-chung .sidebar .logo{height:auto;min-height:64px;padding:20px;background:#1a252f;font-size:20px;letter-spacing:0}
+body.giao-dien-chung .sidebar nav{padding:0}
+body.giao-dien-chung .sidebar a{padding:15px 20px;margin:0;border-radius:0;color:#bdc3c7;font-size:14px}
+body.giao-dien-chung .sidebar a:hover,body.giao-dien-chung .sidebar a.active{background:#34495e;color:#fff}
+body.giao-dien-chung .sidebar>form[action="logout.php"]{padding:0}
+body.giao-dien-chung .sidebar>form[action="logout.php"] button{width:100%;min-height:48px;padding:15px 20px;border:0;background:transparent;color:#ffb4a8;text-align:left}
+body.giao-dien-chung .sidebar>form[action="logout.php"] button:hover,body.giao-dien-chung .sidebar>form[action="logout.php"] button:focus{background:#34495e}
+body.giao-dien-chung .header{border-bottom-color:#e0e0e0}
+body.giao-dien-chung h1,body.giao-dien-chung h2{color:#2c3e50}
+body.giao-dien-chung .tabs a.active,body.giao-dien-chung button,body.giao-dien-chung .button{background:#3498db}
+body.giao-dien-chung .tabs a.active{border-color:#3498db}
+body.giao-dien-chung .button.secondary{background:#95a5a6;color:#fff}
+body.giao-dien-chung .stat:nth-child(1){border-top-color:#3498db}
+body.giao-dien-chung .stat:nth-child(2){border-top-color:#27ae60}
+body.giao-dien-chung .stat:nth-child(3){border-top-color:#f39c12}
+body.giao-dien-chung .stat:nth-child(4){border-top-color:#2c3e50}
+body.giao-dien-chung .badge{background:#ebf5fb;color:#2874a6}
+body.giao-dien-chung .method{background:#eafaf1;color:#1e8449}
+body.giao-dien-chung .bc-bar{background:linear-gradient(180deg,#5dade2 0%,#3498db 100%)}
+body.giao-dien-chung .bc-bar.is-peak{background:linear-gradient(180deg,#3498db 0%,#2874a6 100%)}
+body.giao-dien-chung .bc-bar:hover,body.giao-dien-chung .bc-bar:focus{box-shadow:0 0 0 4px rgba(52,152,219,.14)}
+body.giao-dien-chung .bc-bar-label,body.giao-dien-chung .bc-bar.is-peak .bc-bar-label{color:#2c3e50}
+body.giao-dien-chung .bc-bar.is-zero{background:#e3e8ee}
+body.giao-dien-chung .bc-grid i{border-top-color:#e3e8ee}
+body.giao-dien-chung .charts .muted:before{background:#3498db}
+@media(max-width:840px){
+ body.giao-dien-chung .sidebar{width:100%;min-height:auto}
+ body.giao-dien-chung .sidebar .logo{justify-content:flex-start}
+ body.giao-dien-chung .sidebar nav{display:flex;flex-wrap:wrap;padding:10px 14px}
+ body.giao-dien-chung .sidebar a{padding:11px 18px}
+}
 </style></head>
 <body class="giao-dien-chung">
 <aside class="sidebar"><div class="logo">EIGHT STORE</div><nav>
@@ -180,7 +214,7 @@ foreach ($report['bieu_do'] as $moc => $tien) {
     else $label = $nhom === 'thang' ? date('m/Y', strtotime($moc . '-01')) : date('d/m', strtotime($moc));
     $labels[] = $label; $values[] = $tien;
 }
-bcCot($labels, $values, '#3478c7', 640);
+bcCot($labels, $values, '#3498db', 640);
 ?>
 <p class="muted"><?php echo $loaiBaoCao === 'ca' ? 'Doanh thu theo giờ thanh toán · Di chuột vào cột để xem chi tiết.' : 'Mốc không có giao dịch được hiển thị bằng 0 · Di chuột vào cột để xem chi tiết.'; ?></p></section>
 </div>
@@ -189,5 +223,5 @@ bcCot($labels, $values, '#3478c7', 640);
 <?php foreach ($report['hoa_don'] as $hd): ?><tr><td>HD<?php echo (int)$hd['ma_hoa_don']; ?></td><td><?php echo $hd['thoi_gian'] ? bcH(bcNgay($hd['thoi_gian'])) : 'Chưa có thời gian'; ?></td><td>#<?php echo (int)$hd['ma_ca']; ?></td><td><?php echo bcH($hd['nhan_vien']); ?></td><td><span class="method"><?php echo bcH($hd['phuong_thuc'] === 'TienMat' ? 'Tiền mặt' : ($hd['phuong_thuc'] === 'ChuyenKhoan' ? 'Chuyển khoản' : 'Khác')); ?></span></td><td class="num"><?php echo bcTien($hd['tong_tien']); ?></td></tr><?php endforeach; ?>
 <?php if (!$report['hoa_don']): ?><tr><td colspan="6">Không có hóa đơn đã thanh toán trong phạm vi đã chọn.</td></tr><?php endif; ?>
 </tbody></table></div><div class="table-total"><span>Trung bình / hóa đơn: <b><?php echo bcTien($stats['trung_binh']); ?></b></span><b>Tổng: <?php echo bcTien($stats['doanh_thu']); ?></b></div></section>
-<p class="footnote">Doanh thu tính theo tổng tiền hóa đơn, chưa trừ các khoản hoàn tiền. Báo cáo chỉ tổng hợp hóa đơn HoanThanh có thanh toán DaThanhToan. Mỗi hóa đơn dùng phương thức và thời điểm của lần thanh toán thành công cuối cùng.</p>
+<p class="footnote">Doanh thu tính theo tổng tiền hóa đơn, chưa trừ các khoản hoàn tiền. Báo cáo chỉ tổng hợp hóa đơn HoanThanh có thanh toán ThanhCong. Mỗi hóa đơn dùng phương thức và thời điểm của lần thanh toán thành công cuối cùng.</p>
 <?php endif; ?></div></main></body></html>
