@@ -9,6 +9,10 @@
 // Nạp file kiểm tra đăng nhập; chưa đăng nhập sẽ bị chuyển sang trang đăng nhập.
 require_once dirname(__FILE__) . '/../php/XacThuc.php';
 $nguoiDungDangNhap = XacThuc::yeuCauDangNhap();
+if (!isset($nguoiDungDangNhap['vai_tro']) || $nguoiDungDangNhap['vai_tro'] !== 'ChuDoanhNghiep') {
+    header('Location: GD_TrangChu.php');
+    exit;
+}
 
 // Nạp controller khuyến mãi rồi gọi xuLy() để lấy "cái khay" $vm
 // ($vm gồm: danhSach, thongBao, loiTai, form).

@@ -166,7 +166,7 @@ class BaoCao
                 FROM HoaDon h
                 INNER JOIN NhanVien nv ON nv.ID = h.NhanVienID
                 INNER JOIN ThanhToan t ON t.HoaDonID = h.ID
-                WHERE h.TrangThai = 'HoanThanh'
+                WHERE h.TrangThai IN ('HoanThanh', 'DaThanhToan')
                   AND t.TrangThai = 'ThanhCong'
                   AND t.ID = (SELECT MAX(t2.ID) FROM ThanhToan t2
                               WHERE t2.HoaDonID = h.ID AND t2.TrangThai = 'ThanhCong')";
