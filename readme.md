@@ -1,6 +1,6 @@
 # EIGHT Mart - Tài liệu dự án
 
-Tài liệu này mô tả mã nguồn hiện có trong thư mục dự án, các luồng nghiệp vụ chính, cấu trúc file, dữ liệu và những điểm cần lưu ý khi cài đặt. Tài liệu bám theo mã nguồn đã kiểm tra. Các file `.html` là bản mẫu tĩnh, được tách biệt với các trang PHP có xử lý thật.
+Tài liệu này mô tả mã nguồn hiện có trong thư mục dự án, các luồng nghiệp vụ chính, cấu trúc file, dữ liệu và những điểm cần lưu ý khi cài đặt.  
 
 ---
 
