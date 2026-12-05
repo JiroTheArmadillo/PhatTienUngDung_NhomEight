@@ -133,9 +133,11 @@ function e($s)
                                 <div class="nhom-nut">
                                     <button type="button" class="primary btn-nho"
                                             onclick="moChiTiet(<?php echo (int)$dh['ma_hoa_don']; ?>);">Xem chi tiết</button>
+                                    <?php if (false): // Tạm ẩn nút hủy đơn ?>
                                     <?php if (DonHangController::laChuaThanhToan($dh['trang_thai'])): ?>
                                         <button type="button" class="danger btn-nho" id="nut-huy-<?php echo (int)$dh['ma_hoa_don']; ?>"
                                                 onclick="moHuyDon(<?php echo (int)$dh['ma_hoa_don']; ?>, '<?php echo e(DonHangController::hienMaHoaDon($dh['ma_hoa_don'])); ?>');">Hủy đơn</button>
+                                    <?php endif; ?>
                                     <?php endif; ?>
                                     <?php if (DonHangController::laDaThanhToan($dh['trang_thai'])): ?>
                                         <a class="btn success btn-nho" target="_blank" rel="noopener"
