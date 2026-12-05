@@ -371,9 +371,22 @@ async function huyTheoMa() {
 }
 async function huyDonChuyenKhoan() {
     if (!confirm('Hủy hóa đơn đang chờ chuyển khoản?')) return;
-    const ds = new URLSearchParams({action:'huy', ma_thanh_toan:String(maThanhToan)});
-    const kq = await goiAPI(URL_XU_LY, 'POST', ds.toString());
-    if (!kq.ok) return alert(kq.loi); clearInterval(boDem); maThanhToan = 0; dongThanhToan();
+    const ds = new URLSearchParams({action: 'huy', ma_thanh_toan: String(maThanhToan)});
+    try {
+        const kq = await goiAPI(URL_XU_LY, 'POST', ds.toString());
+        if (!kq.ok) return alert(kq.loi);
+        clearInterval(boDem);
+        maThanhToan = 0;
+        dongThanhToan();
+
+        // Hiển thị thông báo hủy đơn thành công
+        const maHD = kq.ma_hoa_don ? ('HD' + kq.ma_hoa_don + ' ') : '';
+        document.getElementById('noiDungThongBao').innerText =
+            'Hủy đơn hàng ' + maHD + 'thành công!';
+        document.getElementById('thongBaoXacNhan').style.display = 'flex';
+    } catch (e) {
+        alert(e.message);
+    }
 }
 async function xacNhanChuyenKhoan() {
     const ds = new URLSearchParams({action:'xac_nhan', ma_thanh_toan:String(maThanhToan)});
