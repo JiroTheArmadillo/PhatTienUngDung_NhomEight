@@ -268,9 +268,19 @@ async function themSanPham() {
     hienLoiThemSP('');
 
     const oMa = document.getElementById('txtMaSP');
+    const oSoLuong = document.getElementById('txtSoLuong');
     const ma = oMa.value.trim();
-    const soLuong = parseInt(document.getElementById('txtSoLuong').value, 10) || 1;
+    const rawSoLuong = oSoLuong.value.trim();
+    const soLuong = parseInt(rawSoLuong, 10);
+
     if (!ma) return oMa.focus();
+
+    if (rawSoLuong === '' || isNaN(soLuong) || soLuong <= 0) {
+        hienLoiThemSP('Số lượng sản phẩm phải lớn hơn 0');
+        oSoLuong.select();
+        oSoLuong.focus();
+        return;
+    }
 
     try {
         const kq = await goiAPI(URL_XU_LY + '?action=tim_sp&ma=' + encodeURIComponent(ma));
@@ -287,8 +297,9 @@ async function themSanPham() {
             return;
         }
         if (cu) cu.soLuong = tongSL;
-        else gioHang.push({ ma:kq.ma_san_pham, maHienThi:kq.ma_hien_thi, ten:kq.ten, gia:kq.gia, ton:kq.ton, soLuong });
+        else gioHang.push({ ma: kq.ma_san_pham, maHienThi: kq.ma_hien_thi, ten: kq.ten, gia: kq.gia, ton: kq.ton, soLuong });
         oMa.value = '';
+        oSoLuong.value = 1;
         oMa.focus();
         veBang();
     } catch (e) {
