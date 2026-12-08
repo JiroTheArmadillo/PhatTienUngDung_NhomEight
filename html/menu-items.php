@@ -13,7 +13,9 @@ $menu = array(
     array(
         'ten' => 'Quản lý ca làm việc',
         'file' => 'GD_QuanLyCaLamViec.php',
-        'quyen' => array('ChuDoanhNghiep', 'ThuNgan', 'NhanVien')
+        // 'quyen' => array('ChuDoanhNghiep', 'ThuNgan', 'NhanVien')
+        'quyen' => array('ChuDoanhNghiep', 'ThuNgan')
+
     ),
     array(
         'ten' => 'Quản lý Bán Hàng',
@@ -35,22 +37,22 @@ $menu = array(
     array(
         'ten' => 'Lập phiếu đặt hàng',
         'file' => 'GD_LapPhieuDatHang.php',
-        'quyen' => array('ThuKho')
+        'quyen' => array('ThuKho','ChuDoanhNghiep')
     ),
     array(
         'ten' => 'Lịch sử đặt hàng',
         'file' => 'GD_LichSuDatHang.php',
-        'quyen' => array('ThuKho')
+        'quyen' => array('ThuKho','ChuDoanhNghiep')
     ),
     array(
         'ten' => 'Lập phiếu nhập kho',
         'file' => 'GD_NhapKho.php',
-        'quyen' => array('ThuKho')
+        'quyen' => array('ThuKho','ChuDoanhNghiep')
     ),
     array(
         'ten' => 'Lịch sử nhập kho',
         'file' => 'GD_LichSuNhapKho.php',
-        'quyen' => array('ThuKho')
+        'quyen' => array('ThuKho','ChuDoanhNghiep')
     ),
     array(
         'ten' => 'Duyệt phiếu đặt hàng',
