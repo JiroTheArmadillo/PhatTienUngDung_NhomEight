@@ -232,7 +232,7 @@ function trangThaiNcc($status) { return $status === 'HoatDong' ? 'Hoạt động
                             value="<?php echo h($v['email']); ?>" maxlength="120"
                             class="<?php echo isset($e['email'])?'has-error':''; ?>"><?php if(isset($e['email'])): ?>
                         <div class="error-text"><?php echo h($e['email']); ?></div><?php endif; ?></div>
-                    <div class="form-group"><label>Địa chỉ</label><textarea name="dia_chi"
+                    <div class="form-group"><label>Địa chỉ</label><textarea name="dia_chi" required
                             maxlength="255"><?php echo h($v['dia_chi']); ?></textarea><?php if(isset($e['dia_chi'])): ?>
                         <div class="error-text"><?php echo h($e['dia_chi']); ?></div><?php endif; ?></div>
                     <!-- <div class="form-group"><label>Loại sản phẩm cung cấp</label><input type="text"

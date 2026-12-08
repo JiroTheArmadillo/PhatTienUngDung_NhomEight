@@ -221,12 +221,12 @@ INSERT INTO NhaCungCap (TenNhaCungCap, Email, DiaChi, LoaiSanPhamCungCap, TrangT
 ('Công ty Gia dụng Tân Tiến',   'tantien@example.com',  '78 Trần Hưng Đạo, Quận 5, TP.HCM', 'Đồ gia dụng',   'NgungHoatDong');
 
 INSERT INTO SanPham (TenSanPham, GiaBan, TrangThai, MucTonToiThieu, MucTonMucTieu, SoLuongTon) VALUES
-('Mì gói',         25000.0000, 'HoatDong', 20, 200, 200),
-('Bánh quy',       18000.0000, 'HoatDong', 20, 150, 150),
-('Nước suối',      12000.0000, 'HoatDong', 10, 100,   8),
-('Nước ngọt',      45000.0000, 'HoatDong', 15,  80,  60),
-('Cà phê hòa tan', 30000.0000, 'HoatDong', 15, 100,  90),
-('Bột giặt',       55000.0000, 'HoatDong', 10,  50,  40);
+('Mì gói',         25000.0000, 'HoatDong', 30, 100, 100),
+('Bánh quy',       18000.0000, 'HoatDong', 30, 100, 12),
+('Nước suối',      12000.0000, 'HoatDong', 30, 100, 50),
+('Nước ngọt',      45000.0000, 'HoatDong', 30, 100, 90),
+('Cà phê hòa tan', 30000.0000, 'HoatDong', 30, 100, 80),
+('Bột giặt',       55000.0000, 'HoatDong', 30, 100, 29);
 
 INSERT INTO NhaCungCap_SanPham (NhaCungCapID, SanPhamID) VALUES
 (1, 1), (1, 2), (1, 3),
@@ -234,8 +234,8 @@ INSERT INTO NhaCungCap_SanPham (NhaCungCapID, SanPhamID) VALUES
 (3, 6);
 
 INSERT INTO ChuongTrinhKhuyenMai (TenChuongTrinh, MoTa, ThoiGianBatDau, ThoiGianKetThuc, HinhThucKhuyenMai, MucGiamGia, TrangThai) VALUES
-('Giảm 10% đầu tháng', 'Giảm 10% tổng hoá đơn',  '2026-11-01 00:00:00', '2026-11-30 23:59:59', 'PhanTram', 10,   'HoatDong'),
-('Giảm 5.000đ',        'Giảm trực tiếp 5.000đ', '2026-11-05 00:00:00', '2026-11-10 23:59:59', 'SoTien',   5000, 'HoatDong');
+('Giảm 10% đầu tháng', 'Giảm 10% tổng hoá đơn',  '2026-12-01 00:00:00', '2026-12-30 23:59:59', 'PhanTram', 10,   'HoatDong'),
+('Giảm 5.000đ',        'Giảm trực tiếp 5.000đ', '2026-12-05 00:00:00', '2026-12-30 23:59:59', 'SoTien',   5000, 'HoatDong');
 
 INSERT INTO CaLamViec (NgayGioBatDau, NgayGioKetThuc, TrangThai, NhanVienMoCaID, NhanVienDongCaID) VALUES
 ('2026-11-03 07:00:00', '2026-11-03 15:00:00', 'DaDong', 2, 2),
