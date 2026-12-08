@@ -155,7 +155,7 @@ try {
                 <span>Vai trò: <b><?php echo hTrangChu($vaiTroHienThi); ?></b></span>
             </div>
 
-            <?php if ($daTaiTrangThaiCa): ?>
+            <?php if ($daTaiTrangThaiCa && $vaiTroHienThi != 'Thủ kho'): ?>
             <div class="info-card">
                 <b>🕒 Ca làm việc:</b>
                 <?php if ($caDangMo !== null): ?>
