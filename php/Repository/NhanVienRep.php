@@ -27,18 +27,25 @@ class NhanVienRep {
             array($nv->getTen(),$nv->getCccd(),$nv->getGioiTinh(),$nv->getSdt(),$nv->getNgaySinh(),NhanVien::TT_HOAT_DONG))->close();
         return (int)$this->db->insert_id;
     }
-    public function taoTaiKhoan($ma,$ten,$pass) {
+    public function taoTaiKhoan($ma,$ten,$pass,$vaiTro) {
+        if (!NhanVien::vaiTroHopLe($vaiTro)) throw new InvalidArgumentException('Vai trò nhân viên không hợp lệ.');
         $st=eightmart_mysqli_execute('INSERT INTO TaiKhoan (TenDangNhap,MatKhau,VaiTro,TrangThai,NhanVienID) VALUES (?,?,?,?,?)',
-            array($ten,BaoMat::bamMatKhau($pass),NhanVien::VAI_TRO_NV,NhanVien::TT_HOAT_DONG,(int)$ma));
+            array($ten,BaoMat::bamMatKhau($pass),$vaiTro,NhanVien::TT_HOAT_DONG,(int)$ma));
         $st->close();
         return $ten;
     }
-    public function capNhat(NhanVien $nv,$choDoiCccd=true) {
+    public function capNhat(NhanVien $nv,$choDoiCccd=true,$vaiTro=null) {
+        if ($vaiTro !== null && !NhanVien::vaiTroHopLe($vaiTro)) throw new InvalidArgumentException('Vai trò nhân viên không hợp lệ.');
         $old=$this->layTheoMa($nv->getMaNhanVien());if(!$old)throw new Exception('Không tìm thấy nhân viên');
         if(!$choDoiCccd && $nv->getCccd()!==$old->getCccd())throw new Exception('Không có quyền sửa CCCD');
         $st=eightmart_mysqli_execute('UPDATE NhanVien SET Ten=?,Cccd=?,GioiTinh=?,Sdt=?,NgaySinh=? WHERE ID=?',
             array($nv->getTen(),$nv->getCccd(),$nv->getGioiTinh(),$nv->getSdt(),$nv->getNgaySinh(),$nv->getMaNhanVien()));
         $st->close();
+        if ($vaiTro !== null) {
+            $st=eightmart_mysqli_execute('UPDATE TaiKhoan SET VaiTro=? WHERE NhanVienID=?',
+                array($vaiTro,$nv->getMaNhanVien()));
+            $st->close();
+        }
         if($old->getTenDangNhap()===$old->getCccd() && $old->getCccd()!==$nv->getCccd()) {
             $st=eightmart_mysqli_execute('UPDATE TaiKhoan SET TenDangNhap=? WHERE NhanVienID=?',
                 array($nv->getCccd(),$nv->getMaNhanVien()));

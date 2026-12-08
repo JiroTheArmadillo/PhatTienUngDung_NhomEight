@@ -192,6 +192,23 @@ function h($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
                         <div class="error-text" data-error-for="ngay_sinh"><?php if (isset($e['ngay_sinh'])) echo h($e['ngay_sinh']); ?></div>
                     </div>
 
+                    <?php if ($laChu): ?>
+                    <div class="form-group">
+                        <label for="vai_tro">Vai trò *</label>
+                        <?php if (in_array($v['vai_tro'], array('ChuDoanhNghiep', 'QuanLy'), true)): ?>
+                            <input type="text" value="Chủ doanh nghiệp" readonly>
+                        <?php else: ?>
+                            <select id="vai_tro" name="vai_tro" required<?php if (isset($e['vai_tro'])) echo ' class="has-error"'; ?>>
+                                <option value="">-- Chọn vai trò --</option>
+                                <option value="ThuNgan"<?php if ($v['vai_tro'] === 'ThuNgan') echo ' selected'; ?>>Thu ngân</option>
+                                <option value="ThuKho"<?php if ($v['vai_tro'] === 'ThuKho') echo ' selected'; ?>>Thủ kho</option>
+                                <option value="NhanVien"<?php if ($v['vai_tro'] === 'NhanVien') echo ' selected'; ?>>Nhân viên</option>
+                            </select>
+                            <div class="error-text" data-error-for="vai_tro"><?php if (isset($e['vai_tro'])) echo h($e['vai_tro']); ?></div>
+                        <?php endif; ?>
+                    </div>
+                    <?php endif; ?>
+
                     <div class="form-actions">
                         <a href="<?php echo $self; ?>" class="btn btn-secondary">Hủy</a>
                         <button type="submit" class="btn btn-success">Lưu</button>
@@ -307,6 +324,10 @@ function h($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
                                 loi = 'Ngày sinh không hợp lệ hoặc lớn hơn ngày hiện tại.';
                             }
                         }
+                    } else if (tenTruong === 'vai_tro') {
+                        if (giaTri !== 'ThuNgan' && giaTri !== 'ThuKho' && giaTri !== 'NhanVien') {
+                            loi = 'Vui lòng chọn vai trò hợp lệ.';
+                        }
                     }
                     var thongBao = form.querySelector('[data-error-for="' + tenTruong + '"]');
                     if (thongBao) thongBao.textContent = loi;
@@ -315,6 +336,7 @@ function h($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
                     return loi === '';
                 }
                 var truong = ['ten', 'cccd', 'gioi_tinh', 'sdt', 'ngay_sinh'];
+                if (form.elements['vai_tro']) truong.push('vai_tro');
                 for (var i = 0; i < truong.length; i++) {
                     (function (ten) {
                         var input = form.elements[ten];

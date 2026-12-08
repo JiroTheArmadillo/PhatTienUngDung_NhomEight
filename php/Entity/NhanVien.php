@@ -34,10 +34,8 @@ class NhanVien
         $nv = new NhanVien($row['Ten'], $row['Cccd'], $row['GioiTinh'], $row['Sdt'], substr($row['NgaySinh'],0,10));
         $nv->maNhanVien = (int)$row['ID'];
         $nv->tenDangNhap = isset($row['TenDangNhap']) ? $row['TenDangNhap'] : '';
-        // schema.sql gốc dùng QuanLy/ThuNgan/ThuKho; ánh xạ vào nhóm quyền của module.
-        $nv->vaiTro = (isset($row['VaiTro']) &&
-            ($row['VaiTro'] === 'QuanLy' || $row['VaiTro'] === 'ChuDoanhNghiep'))
-            ? self::VAI_TRO_CHU : self::VAI_TRO_NV;
+        $nv->vaiTro = isset($row['VaiTro']) && $row['VaiTro'] !== ''
+            ? $row['VaiTro'] : self::VAI_TRO_NV;
         $nv->trangThai = $row['TrangThai'];
         return $nv;
     }
@@ -87,9 +85,14 @@ class NhanVien
     public function getVaiTro() { return $this->vaiTro; }
     public function getTrangThai() { return $this->trangThai; }
 
+    public static function vaiTroHopLe($vaiTro)
+    {
+        return in_array($vaiTro, array(self::VAI_TRO_NV, 'ThuNgan', 'ThuKho'), true);
+    }
+
     public function laChuDoanhNghiep()
     {
-        return $this->vaiTro === self::VAI_TRO_CHU;
+        return $this->vaiTro === self::VAI_TRO_CHU || $this->vaiTro === 'QuanLy';
     }
 
     // ---- hiển thị ----
@@ -108,7 +111,10 @@ class NhanVien
 
     public function getChucVuHienThi()
     {
-        return $this->vaiTro === self::VAI_TRO_CHU ? 'Chủ doanh nghiệp' : 'Nhân viên';
+        if ($this->laChuDoanhNghiep()) { return 'Chủ doanh nghiệp'; }
+        if ($this->vaiTro === 'ThuNgan') { return 'Thu ngân'; }
+        if ($this->vaiTro === 'ThuKho') { return 'Thủ kho'; }
+        return 'Nhân viên';
     }
 
     /**

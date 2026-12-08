@@ -45,7 +45,7 @@ class NhanVienController
             } else {
                 $hanhDong = isset($_GET['action']) ? $_GET['action'] : '';
                 if ($hanhDong === 'them' && $isOwner) {
-                    $vm['form'] = $this->bieuMau('them', 0, array('ten' => '', 'cccd' => '', 'gioi_tinh' => '', 'sdt' => '', 'ngay_sinh' => ''));
+                    $vm['form'] = $this->bieuMau('them', 0, array('ten' => '', 'cccd' => '', 'gioi_tinh' => '', 'sdt' => '', 'ngay_sinh' => '', 'vai_tro' => ''));
                 } elseif ($hanhDong === 'sua' && ($isOwner || (int)(isset($_GET['id']) ? $_GET['id'] : 0)===$ownId)) {
                     $nv = $this->rep->layTheoMa(isset($_GET['id']) ? $_GET['id'] : 0);
                     if ($nv === null) {
@@ -54,7 +54,7 @@ class NhanVienController
                         $vm['form'] = $this->bieuMau('sua', $nv->getMaNhanVien(), array(
                             'ten' => $nv->getTen(), 'cccd' => $nv->getCccd(),
                             'gioi_tinh' => $nv->getGioiTinh(), 'sdt' => $nv->getSdt(),
-                            'ngay_sinh' => $nv->getNgaySinh()));
+                            'ngay_sinh' => $nv->getNgaySinh(), 'vai_tro' => $nv->getVaiTro()));
                     }
                 }
             }
@@ -79,7 +79,11 @@ class NhanVienController
     private function xuLyThem()
     {
         $nv = new NhanVien($this->post('ten'), $this->post('cccd'), $this->post('gioi_tinh'), $this->post('sdt'), $this->post('ngay_sinh'));
+        $vaiTro = $this->post('vai_tro');
         $loi = $nv->kiemTra();                                           // 6.1, 6.2
+        if (!NhanVien::vaiTroHopLe($vaiTro)) {
+            $loi['vai_tro'] = 'Vui lòng chọn vai trò hợp lệ.';
+        }
         if (!isset($loi['cccd']) && $this->rep->tonTaiCccd($nv->getCccd())) {
             $loi['cccd'] = 'CCCD đã tồn tại trong hệ thống.';
         }
@@ -88,7 +92,7 @@ class NhanVienController
             $loi['cccd'] = 'CCCD này đã được dùng làm tên đăng nhập.';
         }
         if ($loi) {
-            return $this->bieuMau('them', 0, $this->giaTri($nv), $loi);
+            return $this->bieuMau('them', 0, $this->giaTri($nv, $vaiTro), $loi);
         }
 
         // BỔ SUNG: mật khẩu = ngày tháng năm sinh ddmmyyyy, ví dụ 02/11/2005 -> 02112005.
@@ -97,16 +101,18 @@ class NhanVienController
         try {
             $this->rep->batDauGiaoDich();
             $ma = $this->rep->them($nv);
-            $tenDangNhap = $this->rep->taoTaiKhoan($ma, $nv->getCccd(), $matKhau);
+            $tenDangNhap = $this->rep->taoTaiKhoan($ma, $nv->getCccd(), $matKhau, $vaiTro);
             $this->rep->xacNhan();
         } catch (Exception $e) {
             $this->rep->hoanTac();
             error_log('[NhanVien] them/taoTaiKhoan: ' . $e->getMessage());
-            return $this->bieuMau('them', 0, $this->giaTri($nv), array(),
+            return $this->bieuMau('them', 0, $this->giaTri($nv, $vaiTro), array(),
                 'Không thể thêm nhân viên hoặc tạo tài khoản. Đã hoàn tác toàn bộ thay đổi; kiểm tra cập nhật SQL.');
         }
+        $tenVaiTro = $vaiTro === 'ThuNgan' ? 'Thu ngân'
+            : ($vaiTro === 'ThuKho' ? 'Thủ kho' : 'Nhân viên');
         $this->chuyenHuong('success', 'Thêm nhân viên thành công. Tên đăng nhập: '
-            . $tenDangNhap . ' | Mật khẩu mặc định: ngày sinh (ddmmyyyy) | Vai trò: Nhân viên.');
+            . $tenDangNhap . ' | Mật khẩu mặc định: ngày sinh (ddmmyyyy) | Vai trò: ' . $tenVaiTro . '.');
         return null;
     }
 
@@ -121,10 +127,16 @@ class NhanVienController
         }
         $nv = new NhanVien($this->post('ten'), $this->post('cccd'), $this->post('gioi_tinh'), $this->post('sdt'), $this->post('ngay_sinh'));
         $nv->setMaNhanVien($ma);
+        $laChu = isset($_SESSION['eightmart_user']) && $_SESSION['eightmart_user']['vai_tro'] === 'ChuDoanhNghiep';
+        $doiVaiTro = $laChu && !$hienTai->laChuDoanhNghiep();
+        $vaiTro = $doiVaiTro ? $this->post('vai_tro') : $hienTai->getVaiTro();
         if ($_SESSION['eightmart_user']['vai_tro'] !== 'ChuDoanhNghiep' && $nv->getCccd() !== $hienTai->getCccd()) {
-            return $this->bieuMau('sua', $ma, $this->giaTri($nv), array('cccd'=>'Nhân viên không được thay đổi CCCD.'));
+            return $this->bieuMau('sua', $ma, $this->giaTri($nv, $vaiTro), array('cccd'=>'Nhân viên không được thay đổi CCCD.'));
         }
         $loi = $nv->kiemTra();                                           // 8.1 + sai định dạng
+        if ($doiVaiTro && !NhanVien::vaiTroHopLe($vaiTro)) {
+            $loi['vai_tro'] = 'Vui lòng chọn vai trò hợp lệ.';
+        }
         if (!isset($loi['cccd']) && $this->rep->tonTaiCccd($nv->getCccd(), $ma)) {
             $loi['cccd'] = 'CCCD đã tồn tại trong hệ thống.';
         }
@@ -135,12 +147,12 @@ class NhanVienController
             $loi['cccd'] = 'CCCD này đã được dùng làm tên đăng nhập.';
         }
         if ($loi) {
-            return $this->bieuMau('sua', $ma, $this->giaTri($nv), $loi);
+            return $this->bieuMau('sua', $ma, $this->giaTri($nv, $vaiTro), $loi);
         }
         try {
             // BỔ SUNG: đồng bộ thay đổi CCCD với tài khoản trong cùng transaction.
             $this->rep->batDauGiaoDich();
-            $this->rep->capNhat($nv, isset($_SESSION['eightmart_user']) && $_SESSION['eightmart_user']['vai_tro'] === 'ChuDoanhNghiep');
+            $this->rep->capNhat($nv, $laChu, $doiVaiTro ? $vaiTro : null);
             $this->rep->xacNhan();
             if ((int)$_SESSION['eightmart_user']['ma_nhan_vien'] === $ma) {
                 $_SESSION['eightmart_user']['ho_ten'] = $nv->getTen();
@@ -149,7 +161,7 @@ class NhanVienController
         } catch (Exception $e) {
             $this->rep->hoanTac();
             error_log('[NhanVien] capNhat: ' . $e->getMessage());
-            return $this->bieuMau('sua', $ma, $this->giaTri($nv), array(),
+            return $this->bieuMau('sua', $ma, $this->giaTri($nv, $vaiTro), array(),
                 'Cập nhật không thành công. Dữ liệu hiện có được giữ nguyên.');
         }
         $this->chuyenHuong('success', 'Cập nhật thông tin nhân viên ' . $hienTai->getMaHienThi() . ' thành công.');
@@ -191,11 +203,11 @@ class NhanVienController
         return isset($_POST[$k]) ? $_POST[$k] : '';
     }
 
-    private function giaTri(NhanVien $nv)
+    private function giaTri(NhanVien $nv, $vaiTro = '')
     {
         return array('ten' => $nv->getTen(), 'cccd' => $nv->getCccd(),
                      'gioi_tinh' => $nv->getGioiTinh(), 'sdt' => $nv->getSdt(),
-                     'ngay_sinh' => $nv->getNgaySinh());
+                     'ngay_sinh' => $nv->getNgaySinh(), 'vai_tro' => $vaiTro);
     }
 
     private function bieuMau($mode, $ma, $values, $errors = array(), $thongBaoLoi = '')
